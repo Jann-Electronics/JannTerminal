@@ -1,0 +1,9 @@
+.path { font-family: var(--mono); word-break: break-all; }
+pre.path { white-space: pre-wrap; margin: 4px 0; }
+.hint .path { font-size: inherit; }
+.copyable { cursor: pointer; }
+.copyable:hover { color: var(--accent); }
+.ws-date.ok { color: var(--accent); }
+
+/* host display (after the rules above, so they win) */
+:host { display: contents; }

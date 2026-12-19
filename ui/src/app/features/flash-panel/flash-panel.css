@@ -1,0 +1,266 @@
+.dz-live {
+  margin-right: 6px; vertical-align: -2px;
+}
+
+@media (max-width: 768px) {
+  :host {
+    top: 0 !important; bottom: 61px !important;
+  }
+}
+
+.flash-baud option {
+  background: var(--surface);
+  color: var(--text);
+}
+.flash-baud option:checked {
+  background: var(--accent);
+  color: var(--bg);
+}
+:host {
+  position: absolute;
+  inset: 46px 0 31px 0;     /* below the panel header, above the status bar */
+  background: var(--surface); /* opaque: the console must not show through */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 12px;
+  z-index: 10;
+}
+/* a wide console stays in view beside the panel: the boot after flashing can be read live */
+@container (min-width: 1000px) {
+  :host {
+    position: static;
+    flex: 0 0 clamp(440px, 40%, 560px);
+    border-left: 1px solid var(--border-hi);
+  }
+}
+.flash-title {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--warn);
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.flash-observer-banner {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent2, #0087ff);
+  background: rgba(0, 135, 255, 0.08);
+  border: 1px solid rgba(0, 135, 255, 0.3);
+  padding: 10px 12px;
+  text-align: center;
+}
+.dz-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 4px;
+  font-size: 16px;
+  color: var(--text-dim);
+}
+.dz-clear:hover {
+  color: var(--danger, #ff2d55);
+  background: var(--hover);
+}
+.flash-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.flash-baud {
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 8px 10px;
+  flex: 1;
+}
+.flash-addr-label {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+.flash-addr-input {
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  padding: 8px 10px;
+  outline: none;
+  width: 130px;
+}
+.flash-addr-input[readonly] {
+  color: var(--text-dim);
+  opacity: 0.8;
+  cursor: default;
+}
+.flash-addr-input.editable:focus {
+  border-color: var(--accent-ink);
+}
+.flash-go {
+  padding: 9px 20px;
+  background: var(--warn);
+  border: none;
+  color: var(--bg);
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+}
+.flash-go:hover {
+  background: #ffc840;
+}
+.flash-go:disabled {
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  color: var(--text-dim);
+  cursor: not-allowed;
+}
+.flash-cancel {
+  padding: 9px 16px;
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  color: var(--text-dim);
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.flash-cancel:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.flash-cancel:disabled {
+  opacity: 0.4;
+  cursor: default;
+  border-color: var(--border-hi);
+  color: var(--text-dim);
+}
+.flash-log {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--log-text);
+}
+.flash-result {
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-align: center;
+  padding: 8px;
+}
+
+@media (hover: none) {
+  .flash-cancel:hover {
+    border-color: var(--border-hi); color: var(--text-dim);
+  }
+}
+
+/* host display and former inline styles (after the rules above, so they win) */
+.flash-row.tight { gap: 4px; }
+.flash-row.wrap { flex-wrap: wrap; }
+.flash-row.addr-row { gap: 6px; align-items: center; }
+.slot-list { display: flex; flex-direction: column; gap: 6px; }
+.slot-row { display: flex; align-items: center; gap: 6px; }
+.slot-addr { width: 92px; flex-shrink: 0; }
+.drop-zone.slot-zone { flex: 1; padding: 8px 12px; font-size: 13px; }
+
+/* TOOLS: partition table, backups, erasing */
+.tools-hint {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.ctrl-btn.danger { color: var(--danger); }
+@media (hover: hover) {
+  .ctrl-btn.danger:not(:disabled):hover { border-color: var(--danger); }
+}
+.part-list { display: flex; flex-direction: column; gap: 4px; }
+.part-row, .read-result {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.part-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.part-label, .read-name {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.part-meta {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+}
+.part-meta > span { white-space: nowrap; }
+.read-result { flex-wrap: wrap; border-color: var(--border-hi); }
+.read-result .read-name { flex: 1; min-width: 0; }
+.read-result .flash-go { padding: 6px 14px; font-size: 13px; }
+/* the output keeps a few lines in view under a long partition list */
+.flash-log { min-height: 110px; }
+
+/* batch: the same firmware on other consoles */
+.batch-pick { display: flex; flex-direction: column; gap: 4px; }
+.ctrl-btn.unready { opacity: 0.55; text-decoration: line-through; }
+.batch-run { display: flex; flex-direction: column; gap: 4px; }
+.batch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.batch-row .part-label { flex-shrink: 1; min-width: 0; }
+.batch-row .part-meta { flex: 1; min-width: 0; }
+.batch-st {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.batch-row.ok .batch-st { color: var(--accent-ink); }
+.batch-row.err { border-color: var(--danger); }
+.batch-row.err .batch-st { color: var(--danger); }
+
+/* FULL FLASH from a build folder */
+.build-row { display: flex; align-items: center; gap: 8px; min-width: 0; margin-bottom: 8px; }
+.build-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; }
+.build-pick .icon, .build-ic { width: 14px; height: 14px; flex: none; }
+.build-ic { color: var(--text-dim); }
+.build-ic.live { color: var(--accent-ink); }
+.build-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: 12px; }
+.build-elf { color: var(--text-dim); }
+.build-notes { color: var(--warn); font-size: 11px; line-height: 1.5; margin-bottom: 8px; }
+.build-x { display: inline-flex; flex: none; color: var(--text-dim); cursor: pointer; }
+.build-x:hover { color: var(--danger); }
+.build-x .icon { width: 14px; height: 14px; }

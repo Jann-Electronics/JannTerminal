@@ -1,0 +1,11 @@
+@let p = panel();
+@let nf = p.newFilter;
+<input type="text" class="sheet-input" appAutofocus [(ngModel)]="nf.pattern" placeholder="word / pattern" (keydown.enter)="panelUi.saveFilterSheet(p)" />
+<label class="alert-rule"><input type="checkbox" [(ngModel)]="nf.wholeWord" [disabled]="nf.regex()" /><span class="name">Whole word</span></label>
+<label class="alert-rule"><input type="checkbox" [(ngModel)]="nf.regex" /><span class="name">Regular expression</span></label>
+<label class="alert-rule"><input type="checkbox" [(ngModel)]="nf.caseSensitive" /><span class="name">Case sensitive</span></label>
+<label class="alert-rule"><input type="checkbox" [(ngModel)]="nf.hideInAll" /><span class="name">Hide these lines from ALL</span></label>
+<div class="btns">
+  <button class="ctrl-btn" (click)="cancel()">CANCEL</button>
+  <button class="ctrl-btn active" [disabled]="!nf.pattern().trim()" (click)="panelUi.saveFilterSheet(p)">{{ p.editingFilterId() ? 'SAVE' : 'CREATE' }}</button>
+</div>

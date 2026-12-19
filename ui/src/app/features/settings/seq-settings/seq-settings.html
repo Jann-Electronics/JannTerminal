@@ -1,0 +1,108 @@
+@let p = panel();
+@let run = p.seqRun();
+@let ed = p.seqEdit();
+@if (run) {
+  <div class="seq-run" [class.on]="run.running" [class.bad]="!run.running && failed(run)">
+    <div class="seq-run-top">
+      <span class="seq-run-state">{{ run.running ? '● RUNNING' : 'LAST RUN' }}</span>
+      <span class="seq-run-name">{{ run.name }}</span>
+    </div>
+    <div class="seq-run-pass">
+      pass {{ run.pass }}{{ run.repeat ? ' of ' + run.repeat : '' }}@if (run.running) { · step {{ run.step }}/{{ run.steps }} }@if (run.fails) { · <span class="bad">{{ run.fails }} failed</span> }
+    </div>
+    @if (run.running) {
+      <div class="seq-run-step">{{ run.label }}</div>
+      <button class="ctrl-btn danger" (click)="seqs.stop(p)">STOP</button>
+    } @else {
+      <div class="seq-run-step">{{ run.result }} · {{ duration(run.ended - run.started) }}</div>
+    }
+  </div>
+}
+@if (ed) {
+  @let err = error();
+  <div class="sec">{{ ed.index < 0 ? 'NEW SEQUENCE' : 'EDIT SEQUENCE' }}</div>
+  <input type="text" class="sheet-input" [ngModel]="ed.def.name" (ngModelChange)="seqs.patch(p, { name: $event })" placeholder="name" />
+  @for (s of ed.def.steps; track $index; let i = $index, first = $first, last = $last) {
+    <div class="seq-step">
+      <div class="seq-step-top">
+        <span class="seq-n">{{ i + 1 }}</span>
+        <select class="baud-sel seq-kind" [ngModel]="s.kind" (ngModelChange)="seqs.patchStep(p, i, { kind: $event })">
+          <option value="send">SEND</option>
+          <option value="wait">WAIT</option>
+          <option value="until">WAIT FOR</option>
+        </select>
+        <span class="seq-tools">
+          <span role="button" tabindex="0" class="x" [class.off]="first" (click)="seqs.moveStep(p, i, -1)" title="Move up">↑</span>
+          <span role="button" tabindex="0" class="x" [class.off]="last" (click)="seqs.moveStep(p, i, 1)" title="Move down">↓</span>
+          <span role="button" tabindex="0" class="x" (click)="seqs.removeStep(p, i)" title="Remove the step"><svg class="icon"><use href="#ic-close" /></svg></span>
+        </span>
+      </div>
+      @switch (s.kind) {
+        @case ('send') {
+          <input type="text" class="seq-in" [ngModel]="s.cmd" (ngModelChange)="seqs.patchStep(p, i, { cmd: $event })" placeholder="command (the console's line ending is added)" />
+        }
+        @case ('wait') {
+          <div class="seq-line">
+            <input type="number" class="seq-num" min="1" [ngModel]="s.ms" (ngModelChange)="seqs.patchStep(p, i, { ms: $event })" />
+            <span class="unit">ms</span>
+          </div>
+        }
+        @case ('until') {
+          <input type="text" class="seq-in" [ngModel]="s.pattern" (ngModelChange)="seqs.patchStep(p, i, { pattern: $event })"
+            placeholder="text in a line, e.g. ready" />
+          <div class="seq-line">
+            <label><input type="checkbox" [ngModel]="s.regex" (ngModelChange)="seqs.patchStep(p, i, { regex: $event })" /> regex</label>
+            <label><input type="checkbox" [ngModel]="s.case" (ngModelChange)="seqs.patchStep(p, i, { case: $event })" /> match case</label>
+            <span class="seq-gap"></span>
+            <span class="seq-within">
+              <span class="unit">within</span>
+              <input type="number" class="seq-num" min="0.1" step="0.5" [ngModel]="(s.timeout || 0) / 1000"
+                (ngModelChange)="seqs.patchStep(p, i, { timeout: toMs($event) })" />
+              <span class="unit">s</span>
+            </span>
+          </div>
+        }
+      }
+    </div>
+  }
+  <div class="btns seq-add">
+    <button class="ctrl-btn" (click)="seqs.addStep(p, 'send')">+ SEND</button>
+    <button class="ctrl-btn" (click)="seqs.addStep(p, 'wait')">+ WAIT</button>
+    <button class="ctrl-btn" (click)="seqs.addStep(p, 'until')">+ WAIT FOR</button>
+  </div>
+  <div class="seq-line">
+    <span class="unit">REPEAT</span>
+    <input type="number" class="seq-num" min="0" [ngModel]="ed.def.repeat" (ngModelChange)="seqs.patch(p, { repeat: $event })" />
+    <span class="unit">{{ ed.def.repeat ? (ed.def.repeat === 1 ? 'time' : 'times') : 'until stopped' }}</span>
+  </div>
+  <label class="alert-rule">
+    <input type="checkbox" [ngModel]="ed.def.stopOnFail" (ngModelChange)="seqs.patch(p, { stopOnFail: $event })" />
+    <span class="name">Stop when a WAIT FOR is not seen</span>
+  </label>
+  <div class="hint">{{ ed.def.stopOnFail ? 'The run ends at the first text not seen in time.' : 'A text not seen in time counts that pass as failed, and the next pass starts.' }} A WAIT FOR looks at the lines that came after the last command sent.</div>
+  @if (err) { <div class="seq-err">{{ err }}</div> }
+  <div class="btns">
+    <button class="ctrl-btn active" [disabled]="!!err" (click)="seqs.save(p)">SAVE</button>
+    <button class="ctrl-btn" (click)="seqs.cancel(p)">CANCEL</button>
+  </div>
+} @else {
+  <div class="hint">Commands sent one after another, with waits, repeated. The app runs them, so they go on with this page closed, and every viewer sees the progress.</div>
+  @for (q of p.sequences(); track q.name; let i = $index) {
+    <div class="seq-item">
+      <div class="seq-top">
+        <span class="seq-name">{{ q.name }}</span>
+        <span class="seq-meta">{{ q.steps.length }} step{{ q.steps.length === 1 ? '' : 's' }} · {{ q.repeat ? '×' + q.repeat : '∞' }}</span>
+      </div>
+      <div class="seq-sub">{{ seqs.summary(q) }}</div>
+      <div class="btns">
+        <button class="ctrl-btn active" [disabled]="!p.connected() || run?.running" (click)="seqs.run(p, q.name)"
+          [title]="p.connected() ? 'Run it on this board' : 'Connect the board first'">RUN</button>
+        <button class="ctrl-btn" (click)="seqs.edit(p, i)">EDIT</button>
+        <button class="ctrl-btn danger" (click)="seqs.remove(p, i)">DELETE</button>
+      </div>
+    </div>
+  } @empty {
+    <div class="hint">No sequences yet. Example: <code>sys -reboot</code>, wait for <code>ready</code>, repeat 100 times, and the bench counts the boots and crashes.</div>
+  }
+  <button class="ctrl-btn" (click)="seqs.newSeq(p)">+ NEW SEQUENCE</button>
+}

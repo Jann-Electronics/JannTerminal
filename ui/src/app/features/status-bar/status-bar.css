@@ -1,0 +1,157 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 4px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-dim);
+  flex-shrink: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.sb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 7px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.sb-item:hover {
+  background: var(--hover); color: var(--text);
+}
+.sb-item.sb-static {
+  cursor: default;
+}
+.sb-item.sb-static:hover {
+  background: transparent; color: var(--text-dim);
+}
+.sb-item.on {
+  color: var(--accent-ink);
+}
+.sb-item.danger {
+  color: var(--danger);
+}
+.sb-item.rec {
+  color: var(--accent-ink); animation: rec-pulse 1.4s ease-in-out infinite;
+}
+.sb-group {
+  display: flex; align-items: center; gap: 2px; height: 100%; min-width: 0;
+}
+.sb-right {
+  margin-left: auto; flex: none;
+}
+.sb-left {
+  flex: 1 1 auto;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
+}
+.sb-host {
+  display: none;
+}
+.sb-bell {
+  position: relative;
+}
+.sb-badge {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--danger);
+  color: var(--on-danger);
+  font-size: 11px;
+  line-height: 17px;
+  text-align: center;
+}
+.sb-menu {
+  display: none;
+}
+.mburger path {
+  transition: d 0.28s cubic-bezier(.4, 0, .2, 1);
+}
+.mburger .l1 {
+  d: path("M12 5 L12 5");
+}
+.mburger .l2 {
+  d: path("M12 12 L12 12"); transition-delay: 0.05s;
+}
+.mburger .l3 {
+  d: path("M12 19 L12 19"); transition-delay: 0.1s;
+}
+.open > .mburger .l1 {
+  d: path("M4 6 L20 6");
+}
+.open > .mburger .l2 {
+  d: path("M4 12 L20 12");
+}
+.open > .mburger .l3 {
+  d: path("M4 18 L20 18");
+}
+
+@media (max-width: 768px) {
+  .sb-menu {
+    display: inline-flex; color: var(--accent-ink); font-size: 22px; padding: 0 10px 0 8px;
+  }
+  :host {
+    font-size: 11px;
+  }
+  :host .sb-rate {
+    margin-left: auto;
+  }
+  :host {
+    --sb-row: 30px;
+    height: auto;
+    flex-wrap: wrap;
+    overflow: visible;
+    padding: 0 4px;
+  }
+  :host .sb-group {
+    height: var(--sb-row);
+  }
+  :host .sb-left {
+    flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: none; mask-image: none;
+  }
+  :host .sb-right {
+    flex: 1 1 100%; justify-content: flex-end; border-top: 1px solid var(--border);
+  }
+  :host .sb-host {
+    display: inline-flex;
+    margin-right: auto;        /* left side of the second row */
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
+  }
+  .sb-view {
+    display: inline-flex !important; gap: 6px;
+  }
+}
+
+.sb-view {
+  display: none;
+}
+
+/* an opened log file instead of a board */
+.sb-log { color: var(--accent-ink); min-width: 0; }
+.sb-log-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+/* a command sequence running in this console */
+.sb-seq { color: var(--accent-ink); min-width: 0; }
+.sb-seq-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 140px;
+}

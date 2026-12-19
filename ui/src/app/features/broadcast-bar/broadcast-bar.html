@@ -1,0 +1,31 @@
+@let panels = store.panels();
+@let targets = bc.targets();
+@let live = bc.live().length;
+<div class="quick-bar bcast-bar">
+  <span class="bcast-lbl"><svg class="icon"><use href="#ic-broadcast" /></svg> SEND TO</span>
+  @for (t of panels; track t.idx) {
+    <button class="quick-chip bcast-chip" [class.on]="targets.includes(t.idx)" [class.off]="!t.connected()"
+      (click)="bc.toggleTarget(t.idx)"
+      [title]="t.connected() ? (t.port() + (t.flashing() ? ' — flashing (skipped)' : '')) : 'not connected (skipped)'">
+      <span class="tab-dot" [class.connected]="t.connected()"></span>{{ t.name() }}
+    </button>
+  }
+  <button class="quick-chip bcast-chip" [class.on]="targets.length === panels.length" (click)="bc.selectAll()" title="Select / clear every console">ALL</button>
+  <span role="button" tabindex="0" class="ftab-close bc-close" (click)="bc.toggle()" title="Close (Esc)"><svg class="icon"><use href="#ic-close" /></svg></span>
+</div>
+<div class="input-bar bcast">
+  <span class="input-prefix">›</span>
+  <input type="text" appAutofocus [(ngModel)]="bc.cmd"
+    [placeholder]="live ? 'send to ' + live + ' console(s)...' : 'no connected console selected'"
+    (keydown.enter)="bc.send()" (keydown.arrowup)="$event.preventDefault(); bc.step(1)" (keydown.arrowdown)="$event.preventDefault(); bc.step(-1)"
+    [disabled]="!live" />
+  <button class="send-btn" [disabled]="!bc.history().length" (click)="bc.showHistory.set(!bc.showHistory())" title="History"><svg class="icon"><use href="#ic-history" /></svg></button>
+  <button class="send-btn" (click)="bc.send()" [disabled]="!live || !bc.cmd().trim()">SEND ×{{ live }}</button>
+  @if (bc.showHistory() && bc.history().length) {
+    <div class="history-dropdown">
+      @for (c of bc.history(); track $index) {
+        <div role="button" tabindex="0" class="history-item" (click)="bc.pickHistory(c)">{{ c }}</div>
+      }
+    </div>
+  }
+</div>

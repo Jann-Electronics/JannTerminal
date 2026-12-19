@@ -1,0 +1,22 @@
+<app-header />
+@if (broadcast.open()) {
+  <app-broadcast-bar />
+}
+@if (!ui.gridTitles()) {
+  <app-console-tabs />
+}
+<app-add-menu />
+<app-console-grid />
+<app-workspaces-panel />
+<app-bench-panel />
+<app-access-panel />
+@if (access.locked()) {
+  <app-pin-gate />
+}
+<app-app-data-panel />
+<app-mcp-panel />
+<app-data-notice />
+<app-crash-modal />
+<app-port-modal />
+<app-toast />
+<app-confirm-dialog />

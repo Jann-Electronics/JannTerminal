@@ -1,0 +1,26 @@
+@let panels = store.panels();
+<div class="mob-tabs-inner">
+  @for (p of panels; track p.idx) {
+    <div role="button" tabindex="0" class="mob-tab" [class.active]="ui.activeTab() === p.idx"
+      (click)="panelUi.onTabClick(p)" (pointerdown)="panelUi.startTabPress(p)"
+      (pointerup)="panelUi.endTabPress()" (pointerleave)="panelUi.endTabPress()" (contextmenu)="$event.preventDefault()">
+      <span class="tab-dot" [class.connected]="p.connected()" [class.flashing]="p.flashing()" [class.reconnecting]="p.reconnecting()"></span>
+      @if (p.editingLabel()) {
+        <input class="tab-label-input" appAutofocus [(ngModel)]="p.label" (click)="$event.stopPropagation()"
+          (blur)="conn.commitLabel(p)" (keydown.enter)="conn.commitLabel(p)" (keydown.escape)="p.editingLabel.set(false)" />
+      } @else {
+        <span class="tab-label" (dblclick)="$event.stopPropagation(); p.editingLabel.set(true)" title="Double click (or press and hold) to rename">{{ p.name() }}</span>
+      }
+      @if (panels.length > 1 && !p.editingLabel()) {
+        <span role="button" tabindex="0" class="tab-close" (click)="$event.stopPropagation(); conn.closeConsole(p)"
+          (pointerdown)="$event.stopPropagation()" title="Close this console"><svg class="icon"><use href="#ic-close" /></svg></span>
+      }
+    </div>
+  }
+  <!-- Only in a small window; in a large one "+" is in the header (app-header) -->
+  @if (ui.isMobile() && panels.length < maxConsoles) {
+    <button class="ctrl-btn tab-add" [class.active]="presets.menu()" (click)="addClick($event)" title="Add a console">
+      <svg class="icon"><use href="#ic-plus" /></svg>
+    </button>
+  }
+</div>

@@ -1,0 +1,1097 @@
+/* JANN Terminal — global styles (ported from the single-file UI). */
+/* Share Tech Mono + Rajdhani (bundled: works offline) */
+/* latin-ext */
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/rajdhani-v17-LDIxapCSOBg7S-QT7p4JM-aUWA.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/rajdhani-v17-LDIxapCSOBg7S-QT7p4HM-Y.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/rajdhani-v17-LDI2apCSOBg7S-QT7pbYF_Oleef2kg.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/rajdhani-v17-LDI2apCSOBg7S-QT7pbYF_Oreec.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/rajdhani-v17-LDI2apCSOBg7S-QT7pa8FvOleef2kg.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/rajdhani-v17-LDI2apCSOBg7S-QT7pa8FvOreec.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin */
+@font-face {
+  font-family: 'Share Tech Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/sharetechmono-v16-J7aHnp1uDWRBEqV98dVQztYldFcLowEF.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Palette aligned with the JANN Electronics brand guide
+   (branding/brand-guide-jann.html): teal #00E5CC over black #00080A.
+   Intermediate tones (surface/border) are derived from the same family. */
+:root {
+  --bg: #00080a;          /* negro profundo de marca */
+  --surface: #061417;     /* superficie, teal muy oscuro */
+  --border: #0d2424;      /* bordes suaves */
+  --border-hi: #16383a;   /* bordes destacados */
+  --accent: #00e5cc;      /* teal de marca (identidad) */
+  --accent-dark: #006655; /* teal oscuro (soporte/hover) */
+  --accent2: #0087ff;     /* blue — chart series only */
+  --danger: #ff2d55;      /* error/peligro de marca */
+  --warn: #ffb020;        /* warning — chart series only */
+  --text: #d6f5f0;        /* text on dark (pale teal) */
+  --text-dim: #6f918e;    /* secondary text (5.5:1 on surface, WCAG AA) */
+  --accent-ink: #00e5cc;  /* accent used as TEXT (same as accent on dark) */
+  --on-danger: #00080a;   /* text on a danger fill (white is 3.6:1 here) */
+  --mono: "Share Tech Mono", monospace;
+  --sans: "Rajdhani", sans-serif;
+  /* Derived tokens (so the light theme can override them too) */
+  --titlebar: #07090b;
+  --hover: rgba(255, 255, 255, 0.06);
+  --hover-soft: rgba(255, 255, 255, 0.02);
+  --accent-soft: rgba(0, 229, 204, 0.08);
+  --accent-faint: rgba(0, 229, 204, 0.05);
+  --overlay: rgba(10, 12, 14, 0.95);
+  --tooltip-bg: rgba(13, 16, 20, 0.95);
+  --log-text: #7a9ab0;
+  --chart-axis: #6a7585;
+  --chart-grid: #1e2733;
+  --term-bg: #00080a;
+  --term-scroll: #16383a;
+  /* Native controls (select, scrollbars) follow the theme */
+  color-scheme: dark;
+}
+/* Light theme */
+:root.theme-light {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --border: #dfe4ea;
+  --border-hi: #c2cbd4;
+  --accent: #00b39e;
+  --accent-dark: #008576;
+  --accent2: #2563eb;
+  --danger: #e11d48;
+  --warn: #d97706;
+  --text: #0d1a1a;
+  --text-dim: #5a6b7b;
+  --accent-ink: #007a6b;  /* accent as text: #00b39e is only 2.6:1 on white */
+  --on-danger: #ffffff;
+  --titlebar: #ffffff;
+  --hover: rgba(13, 26, 26, 0.06);
+  --hover-soft: rgba(13, 26, 26, 0.03);
+  --accent-soft: rgba(0, 179, 158, 0.12);
+  --accent-faint: rgba(0, 179, 158, 0.08);
+  --overlay: rgba(244, 246, 248, 0.97);
+  --tooltip-bg: rgba(255, 255, 255, 0.97);
+  --log-text: #5a6b7b;
+  --chart-axis: #5a6b7b;
+  --chart-grid: #dfe4ea;
+  --term-bg: #aab4bc;
+  --term-scroll: #8a96a0;
+  color-scheme: light;
+}
+/* Theme switch (moon in dark, sun in light) */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+/* Checkboxes in the app's style (all of them: alerts, filters, search,
+   colors, profiles, series list…) */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border: 1px solid var(--border-hi);
+  border-radius: 3px;
+  background: var(--bg);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background 0.12s, border-color 0.12s;
+}
+input[type="checkbox"]::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  margin-top: -2px;
+  border-left: 2px solid var(--bg);
+  border-bottom: 2px solid var(--bg);
+  transform: rotate(-45deg) scale(0);
+  transition: transform 0.12s;
+}
+input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent-ink);
+}
+input[type="checkbox"]:checked::after { transform: rotate(-45deg) scale(1); }
+input[type="checkbox"]:hover:not(:disabled) { border-color: var(--accent-ink); }
+input[type="checkbox"]:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+input[type="checkbox"]:disabled { opacity: 0.35; cursor: not-allowed; }
+/* Thin themed scrollbars everywhere (menus, drawers, modals, logs) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hi) transparent;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+::-webkit-scrollbar-corner { background: transparent; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+app-root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+/* ── Custom title bar (frameless app) ── */
+/* ── Header ── */
+/* Two copyable access chips: <hostname>.local:port and IP:port */
+header .spacer { flex: 1; }
+/* ── Desktop window: the header is the title bar (caption removed natively) ── */
+header.titlebar .ctrl-btn { height: 30px; min-width: 32px; padding: 0 8px; }
+header.titlebar .ctrl-btn .icon { width: 15px; height: 15px; }
+.title-center .icon { width: 13px; height: 13px; flex-shrink: 0; }
+/* narrow: the summary shrinks to X/Y first; the addresses stay (ellipsized) */
+/* the free space between the addresses and the buttons decides the summary */
+/* small window: the mobile layout hides the header; keep a slim bar to drag,
+   minimize, maximize and close (everything else lives in the side menu) */
+@media (max-width: 768px) {
+  header.titlebar > :not(.logo):not(.spacer):not(.title-mid):not(.win-btns) { display: none !important; }
+  /* .title-mid stays: it pushes the buttons right */
+}
+/* ── Tabs (desktop + mobile) ── */
+/* Hidden X = not clickable: a tap on another tab only selects it.
+   Always there on the active tab; on hover too, with a mouse only
+   (touch screens fake a hover on the first tap). */
+/* same look as the header buttons (ctrl-btn); only the place in the tab bar */
+.mob-tabs::-webkit-scrollbar { display: none; }
+.mob-tab .tab-dot,
+.ph-title .tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+  transition: background 0.3s;
+}
+.mob-tab.active .tab-dot,
+.mob-tab .tab-dot.connected,
+.ph-title .tab-dot.connected {
+  background: var(--accent);
+  box-shadow: 0 0 5px var(--accent);
+}
+.mob-tab .tab-dot.flashing,
+.ph-title .tab-dot.flashing {
+  background: var(--warn);
+  box-shadow: 0 0 5px var(--warn);
+  animation: blink 0.5s infinite;
+}
+.mob-tab .tab-dot.reconnecting,
+.ph-title .tab-dot.reconnecting {
+  background: var(--warn);
+  box-shadow: 0 0 5px var(--warn);
+  animation: blink 1s infinite;
+}
+.mob-tab .tab-label-input {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: var(--accent-ink);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  outline: none;
+  width: 90px;
+  padding: 1px 4px;
+  text-align: center;
+}
+/* ── Grid ── */
+/* draggable borders between consoles (absolutely placed: no grid cell) */
+/* while dragging: keep the cursor and do not select console text */
+body.resizing-col, body.resizing-col * { cursor: col-resize !important; user-select: none !important; }
+body.resizing-row, body.resizing-row * { cursor: row-resize !important; user-select: none !important; }
+/* ── Panel ── */
+/* an .elf dragged over a console */
+/* console name + close in the header (side by side view) */
+.ph-title .tab-dot { flex: none; }
+.ph-title .tab-label-input { width: 120px; }
+.ph-close .icon { width: 13px; height: 13px; }
+/* narrow consoles (side by side): compact header so the name keeps room */
+@container (max-width: 640px) {
+  .panel-header .ctrl-btn { padding: 5px 7px; }
+}
+@container (max-width: 480px) {
+  .panel-header .ctrl-btn { padding: 4px 5px; }
+}
+/* very narrow: follow-output and search move into the VIEW menu */
+/* Panel config menu (visible on mobile only).
+   On desktop the .cfg-only items sit in the row and this menu hides. */
+/* ── Generic small menu (VIEW, chart EXPORT) ── */
+.pop-wrap { position: relative; }
+/* console popovers float over everything (placed by placePop) */
+.panel .pop { position: fixed; z-index: 200; margin-top: 0; visibility: hidden; max-height: calc(100vh - 16px); overflow-y: auto; }
+.pop {
+  position: absolute;
+  top: 100%;
+  margin-top: 4px;
+  z-index: 100;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.export-pop .ctrl-btn { width: 100%; text-align: left; }
+.pop .row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dim);
+}
+.pop .row > .ctrl-btn { justify-self: start; }
+.pop .hint { color: var(--text-dim); font-size: 11px; }
+.seg { display: flex; gap: 4px; }
+/* icon + label buttons */
+.side-menu .ctrl-btn,
+.export-pop .ctrl-btn,
+.chart-toolbar .ctrl-btn,
+.panel-header .ctrl-btn,
+.dsec .ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.side-menu .sm-filter .ctrl-btn, .export-pop .ctrl-btn { justify-content: flex-start; }
+.seg .ctrl-btn { flex: 1; padding-left: 6px; padding-right: 6px; }
+/* ── Status bar (bottom of each console) ── */
+.statusbar::-webkit-scrollbar { display: none; }
+.sb-item .icon { font-size: 15px; }
+.sb-item.warn { color: var(--warn); }
+.sb-item.err { color: var(--danger); }
+/* a narrow console: the info on the left gets cut (faded) instead of
+   running under the indicators on the right */
+.sb-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); }
+.sb-dot.on { background: var(--accent); }
+.sb-dot.recon { background: var(--warn); animation: rec-pulse 1s ease-in-out infinite; }
+.sb-bell.ringing .icon { animation: alert-ring 0.6s ease-in-out 3; }
+/* ── Side menu (small windows) ── */
+/* Animated menu icon: dots (closed) ↔ lines (open), CSS-animated path */
+@keyframes side-in { from { transform: translateX(-24px); opacity: 0; } }
+.sm-item > .icon { font-size: 14px; color: var(--text-dim); flex-shrink: 0; }
+.sm-item:has(.lbl.add) > .icon { color: var(--accent-ink); }
+.sm-item.current > .icon { color: var(--accent-ink); }
+.sm-item > .sb-dot { margin: 0 3px; flex-shrink: 0; }
+/* same column as the 17px icons */
+.sm-item.danger > .icon { color: var(--danger); }
+.sm-font .seg { flex: 0 0 auto; }
+.sm-font .seg .ctrl-btn { padding: 3px 7px; font-size: 12px; }
+.smf-top > .icon { font-size: 14px; color: var(--text-dim); flex-shrink: 0; }
+.sm-item.current .smf-top > .icon { color: var(--accent-ink); }
+/* full name, may wrap */
+.sm-filter .ctrl-btn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer-back { display: none; }
+.drawer-title { display: none; }
+.app-drawer .drawer-title { display: inline-flex; }
+.drawer-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+}
+@media (max-width: 768px) {
+  /* Console first: the bars move into the side menu (menu button in the status bar) */
+  /* B1–B4 tabs stay */
+  .sb-menu .icon { font-size: 22px !important; }
+  /* rate + uptime to the right */
+  .statusbar .sb-item:not(.sb-menu) .icon { font-size: 13px; }
+  /* Status bar: two tidy rows when it doesn't fit — info on top,
+     indicators below (right aligned). */
+  .statusbar .sb-left::-webkit-scrollbar { display: none; }
+  /* Menu and settings are one full-screen sheet: a section replaces the
+     menu in place, "‹ MENU" goes back. No half-covered console behind. */
+  /* Menu and its sections: the same translucent column over the console
+     (about half the width); a section replaces the menu in place. */
+  .drawer {
+  left: 0 !important;      /* beats the desktop drawer rule below */
+    right: auto !important;
+    bottom: 61px !important;
+    width: max(260px, 58%) !important;
+    max-width: 100%;
+    border: none !important;
+    border-right: 1px solid var(--border-hi) !important;
+    background: color-mix(in srgb, var(--surface) 80%, transparent) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+  /* below the board tabs, like the side column */
+  .drawer-title { display: block !important; }
+  .drawer-head { align-items: center !important; }
+  .drawer { animation: side-in 0.15s ease-out; }
+  .drawer-back {
+  display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-left: -4px;
+    padding: 4px;
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    color: var(--accent-ink);
+    font-size: 18px;
+    cursor: pointer;
+}
+  .drawer-back:hover { background: var(--hover); }
+  /* no ✕ in the side columns: the menu button or a tap outside closes them */
+  .drawer-head .ftab-close, .modal-bg > .modal .modal-close { display: none !important; }
+  /* one view at a time when there is a chart (toggle in the status bar) */
+  .sb-view .icon { font-size: 15px !important; }
+  /* chart toolbar: two full-width rows */
+  .chart-toolbar > .tb-group > .ctrl-btn { flex: 1; justify-content: center; }
+  .chart-toolbar .tb-right .pop-wrap > .ctrl-btn, .chart-toolbar .tb-right > .ctrl-btn { width: 100%; justify-content: center; }
+  .console-area.has-chart:not(.m-chart) .chart-panel { display: none !important; }
+  /* Modals (port picker, crash report) look like the side column here:
+     left, same width / translucency, between the board tabs and the
+     status bar — one consistent place for everything. */
+  .modal-bg {
+  top: var(--consoles-top, 41px) !important;   /* where the consoles start (LayoutService) */
+    bottom: 61px !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    background: transparent !important;
+}
+  .modal-bg > .modal {
+  width: max(260px, 58%) !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    height: 100%;
+    border: none !important;
+    border-right: 1px solid var(--border-hi) !important;
+    background: color-mix(in srgb, var(--surface) 80%, transparent) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: side-in 0.15s ease-out;
+}
+}
+/* ── App-level panels (workspaces, app data): over the whole consoles area ── */
+.drawer.app-drawer {
+  /* beats .drawer (z-index / position) */
+  position: fixed;
+  top: var(--consoles-top, 60px);   /* where the consoles start: header and tabs stay usable */
+  bottom: 0;
+  right: 0;
+  z-index: 120;
+}
+.app-drawer-backdrop {
+  position: fixed; inset: 0; z-index: 119; background: transparent;
+}
+.app-title {
+  display: inline-flex !important; align-items: center; gap: 8px;
+}
+.app-drawer .drawer-head { align-items: center; }
+.app-drawer .ftab-close { margin-left: auto; }
+/* ── "+" chooser ── */
+.add-item .icon { width: 14px; height: 14px; color: var(--accent-ink); flex: none; }
+/* ── Keyboard focus: always visible (inputs also tint their border) ── */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--text); }
+/* ── Reduced motion: no blinking / pulsing; state stays in the color ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+*::before,
+*::after {
+  animation: none !important;
+    scroll-behavior: auto !important;
+}
+}
+/* ── Touch screens: comfortable targets for the small controls ── */
+@media (pointer: coarse) {
+  .quick-chip, .quick-bar .ftab-add, .ftab-add { min-height: 36px; }
+  .ftab-graph, .ftab-hide, .ftab-edit, .ftab-close { min-width: 28px; min-height: 28px; justify-content: center; }
+}
+/* ── Settings drawer (right side of the console) ── */
+.drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 31px;            /* the status bar stays visible */
+  width: min(440px, 100%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border-hi);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
+}
+.drawer-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-nav .ctrl-btn { padding: 4px 7px; font-size: 12px; letter-spacing: 0; }
+.dsec .alert-rule .sil-sec { width: 56px; padding: 1px 4px; }
+/* not full width */
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.dsec .row {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dim);
+}
+.dsec .row > span:last-child { color: var(--text); word-break: break-all; }
+.dsec .baud-sel, .dsec input[type="number"] { width: 100%; max-width: none; }
+.dsec input[type="number"] {
+  background: var(--bg);
+  border: 1px solid var(--border-hi);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 5px 6px;
+}
+.dsec .sep { border-top: 1px solid var(--border); margin: 2px 0; }
+.dsec .sec { color: var(--text-dim); font-size: 11px; letter-spacing: 2px; }
+.dsec .btns { display: flex; gap: 6px; }
+.dsec .btns .ctrl-btn { flex: 1; }
+.dsec .hint { color: var(--text-dim); font-size: 11px; line-height: 1.5; }
+.dsec .path { color: var(--accent-ink); font-size: 11px; word-break: break-all; }
+.ws-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.ws-top { display: flex; align-items: baseline; gap: 8px; }
+.ws-name { flex: 1; color: var(--text); font-family: var(--sans); font-weight: 600; font-size: 14px; word-break: break-word; }
+.ws-date { color: var(--text-dim); font-size: 11px; white-space: nowrap; }
+.ws-sub { color: var(--text-dim); font-size: 11px; word-break: break-word; }
+.ws-report .ws-name { font-size: 13px; }
+.dsec .sheet-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border-hi);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  padding: 8px 10px;
+}
+.dsec .sheet-input:focus { outline: none; border-color: var(--accent-ink); }
+.dsec .reclabel { color: var(--accent-ink); }
+.dsec .hl-list { padding: 0; flex-direction: column; align-items: stretch; }
+.dsec .hl-rule { width: 100%; }
+.dsec .hl-rule .hl-prev { flex: 1; max-width: none; }
+.dsec .hl-new { align-self: stretch; }
+.dsec .hl-form { border: none; padding: 0; background: transparent; }
+/* Alerts: bell button + popover */
+@keyframes alert-ring {
+  25% { transform: rotate(-12deg); }
+  75% { transform: rotate(12deg); }
+}
+.alert-rule .name { flex: 1; word-break: break-all; }
+.alert-rule .x { display: inline-flex; color: var(--text-dim); cursor: pointer; }
+.alert-rule .x:hover { color: var(--danger); }
+/* Serial settings popover (frame, flow, DTR/RTS, reset) */
+@media (max-width: 768px) {
+  .send-btn {
+  padding: 0 10px;
+    font-size: 13px;
+}
+  .input-prefix { padding: 0 5px; }
+  .ctrl-btn {
+  padding: 5px 8px;
+    font-size: 13px;
+}
+  .baud-sel {
+  font-size: 11px;
+    padding: 5px 4px;
+    max-width: 72px;
+}
+  /* Essentials in the row; the config (ANSI/TS/ECHO/baud/EOL) moves to the
+     ⋮ menu, which appears on mobile only */
+}
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+/* controles header */
+.ctrl-btn {
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  color: var(--text-dim);
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.5px;
+}
+/* console header: icon and text buttons share one height */
+.panel-header .ctrl-btn {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1;
+}
+.ctrl-btn.active,
+.ctrl-btn.open {
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
+}
+.ctrl-btn.connected {
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
+}
+.ctrl-btn.reconnecting {
+  border-color: var(--warn);
+  color: var(--warn);
+  animation: blink 1s infinite;
+}
+/* Hover effects only on devices with a real pointer (not touch),
+   so on mobile the highlight does not get "stuck" after a tap */
+@media (hover: hover) {
+  .ctrl-btn:hover {
+  border-color: var(--accent-ink);
+    color: var(--accent-ink);
+}
+  .ctrl-btn.danger:hover {
+  border-color: var(--danger);
+    color: var(--danger);
+}
+  .ctrl-btn.connected:hover {
+  background: var(--danger);
+    border-color: var(--danger);
+    color: var(--on-danger);
+}
+}
+/* a button that can't be used now looks it (after the hover rules, so it wins over them) */
+.ctrl-btn:disabled,
+.ctrl-btn:disabled:hover {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: transparent;
+  border-color: var(--border-hi);
+  color: var(--text-dim);
+}
+.baud-sel {
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 6px 6px;
+  cursor: pointer;
+}
+.baud-sel:focus {
+  outline: none;
+  border-color: var(--accent-ink);
+}
+/* Dropdown options: force a dark theme (by default the OS
+   paints them white). The popup itself is drawn by the browser; this
+   covers the background/text color of each option. */
+.baud-sel option {
+  background: var(--surface);
+  color: var(--text);
+}
+.baud-sel option:checked {
+  background: var(--accent);
+  color: var(--bg);
+}
+/* ── Terminal ── */
+/* ── Sub-console tabs (smart console) ── */
+.ftabs::-webkit-scrollbar { display: none; }
+/* Action icons inside each filter tab (chart/edit/close):
+   comfortable click area and even size */
+.ftab-graph,
+.ftab-hide,
+.ftab-edit,
+.ftab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 1px;
+  padding: 3px;
+  border-radius: 4px;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--text-dim);
+  transition: color 0.15s, background 0.15s;
+}
+.ftab-graph:hover, .ftab-hide:hover, .ftab-edit:hover, .ftab-close:hover { background: var(--hover); }
+.ftab-close:hover { color: var(--danger, #ff2d55); }
+.ftab-edit:hover { color: var(--accent-ink); }
+.ftab-form-label {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--accent-ink);
+}
+.ftab-add {
+  font-family: var(--sans);
+  font-weight: 600;
+  padding: 4px 12px;
+  min-height: 34px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--accent-ink);
+  background: transparent;
+  border: 1px dashed var(--border-hi);
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ftab-add:hover { border-color: var(--accent-ink); }
+/* Filter form: its own bar below the tabs */
+.ftab-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.ftab-form input[type="text"] {
+  flex: 1;
+  min-width: 160px;
+  max-width: 280px;
+  padding: 6px 8px;
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  color: var(--text);
+  outline: none;
+}
+.ftab-form input[type="text"]:focus { border-color: var(--accent-ink); }
+/* Console search bar (reuses the .ftab-form row look) */
+.ftab-form label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+}
+.ftab-form .ftab-ok {
+  font-family: var(--sans);
+  font-weight: 600;
+  padding: 6px 12px;
+  font-size: 15px;
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+.ftab-form input[type="number"] {
+  padding: 6px 6px;
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  color: var(--text);
+  outline: none;
+}
+/* Generic inline SVG icon */
+.icon {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+}
+/* Active state of the chart button (size/area come from the combined
+   .ftab-graph/.ftab-edit/.ftab-close rule above) */
+.ftab-graph.on { color: var(--accent-ink); }
+.ftab-hide.on { color: var(--accent-ink); }
+/* Highlight rules */
+/* ELF button: lit when ready, pulsing while indexing, red on error */
+/* Session log being recorded: accent cyan, pulsing */
+.rec-btn.recording {
+  color: var(--accent-ink);
+  border-color: var(--accent-ink);
+  animation: rec-pulse 1.4s ease-in-out infinite;
+}
+@keyframes rec-pulse { 50% { opacity: 0.45; } }
+/* ── Console + chart area ──
+   On large screens: terminal on the left, chart on the right.
+   On small screens: terminal on top, chart below. */
+/* Small screens: stack console on top / chart below */
+/* drag handle between the console text and its chart */
+/* always visible: a thin line with a grip in the middle */
+/* Expanded chart: hide the console and let the chart fill everything */
+.chart-toolbar .ctrl-btn { padding: 5px 10px; font-size: 12px; }
+/* toolbar groups */
+.trig-row select.baud-sel { min-width: 104px; max-width: none; }
+.sb-view .icon { color: var(--text-dim); }
+.sb-view .icon.on { color: var(--accent-ink); }
+/* Chart container + "no data" overlay */
+/* Measurement readout + statistics under the chart */
+.chart-measure .hint { color: var(--text-dim); }
+.chart-measure .x { margin-left: auto; display: inline-flex; color: var(--text-dim); cursor: pointer; }
+.chart-measure .x:hover { color: var(--danger); }
+/* uPlot: dark theme */
+.chart-wrap .u-legend { font-family: var(--mono); font-size: 12px; }
+.chart-wrap .u-title { color: var(--text); font-family: var(--mono); }
+/* Chart value tooltip (on hover / tapping a point) */
+.uplot-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  background: var(--tooltip-bg);
+  border: 1px solid var(--border-hi);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  z-index: 20;
+  white-space: nowrap;
+}
+.uplot-tooltip .utt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.5;
+}
+.uplot-tooltip .utt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.uplot-tooltip .utt-name { color: var(--text-dim); }
+.uplot-tooltip .utt-val { color: var(--text); margin-left: auto; }
+/* uPlot interactive area captures the finger to inspect points */
+.chart-wrap .u-over { touch-action: none; }
+.xterm-viewport::-webkit-scrollbar { width: 4px; }
+.xterm-viewport::-webkit-scrollbar-thumb { background: var(--term-scroll); }
+/* ── Console touch scroll ──
+   xterm captures touch on its "screen" layer (for selection),
+   which prevents scrolling with the finger. */
+.xterm-viewport {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+/* Touch only: the viewport sits on top to receive the gesture, but stays
+   transparent; and the text layer lets the touch through (pointer-events:
+   none) so the finger reaches the viewport. This shows text AND scrolls.
+   On desktop it is untouched → mouse selection still works. */
+@media (hover: none) and (pointer: coarse) {
+  .xterm-viewport {
+  z-index: 10;
+    background-color: transparent !important;
+}
+  .xterm .xterm-screen {
+  pointer-events: none;
+    touch-action: pan-y !important;
+}
+}
+/* ── Input bar ── */
+/* Quick commands: user-defined chips above the command input */
+.quick-bar {
+  display: flex;
+  flex-wrap: wrap;         /* many chips: wrap into rows, never wider than the panel */
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  min-width: 0;
+  max-height: 112px;       /* ~3 rows, then scroll */
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.quick-bar::-webkit-scrollbar { width: 4px; }
+.bcast-lbl .icon { width: 13px; height: 13px; }
+.bc-panel .quick-bar { border-top: none; }
+.input-bar.bcast .input-prefix { color: var(--accent-ink); }
+.quick-bar::-webkit-scrollbar-thumb { background: var(--border-hi); }
+.quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  min-height: 28px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s;
+}
+.quick-chip:hover:not(:disabled) { border-color: var(--accent-ink); color: var(--accent-ink); }
+.quick-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.quick-chip { padding-right: 10px; }
+/* edit mode: every chip shows it can be edited / deleted (fixed, no hover surprises) */
+.quick-bar.editing .quick-chip { border-style: dashed; padding-right: 4px; color: var(--text-dim); }
+.quick-bar .ftab-add { min-height: 28px; }
+/* chips wrap on the left; edit / + stay on the right edge, top row */
+.quick-bar:not(.bcast-bar) { flex-wrap: nowrap; align-items: flex-start; }
+/* a very long command must not widen the row */
+.quick-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.input-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  height: 46px;
+}
+.input-prefix {
+  padding: 0 8px;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--accent-ink);
+  flex-shrink: 0;
+}
+.input-bar input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  outline: none;
+}
+.input-bar input::placeholder { color: var(--text-dim); }
+.send-btn {
+  padding: 0 10px;
+  height: 100%;
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.history-dropdown {
+  position: absolute;
+  bottom: 100%;
+  left: 0; right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 50;
+}
+.history-item {
+  padding: 10px 14px;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid var(--border);
+}
+.history-item:hover { background: var(--border-hi); color: var(--accent-ink); }
+.send-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+.send-btn.active { color: var(--accent-ink); }
+/* ── Flash overlay ── */
+.drop-zone {
+  border: 1px dashed var(--border-hi);
+  padding: 22px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.drop-zone.has-file {
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
+}
+/* With a file loaded the zone holds the name + an X to remove it */
+.drop-zone { position: relative; }
+.drop-zone.has-file { padding-right: 36px; }
+/* dragging over a zone always shows, even when it already holds a file */
+.drop-zone.drag-over,
+.drop-zone.has-file.drag-over {
+  border-style: solid;
+  border-color: var(--warn);
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+}
+.flash-log .ok { color: var(--accent-ink); }
+.flash-log .err { color: var(--danger); }
+.flash-log .warn { color: var(--warn); }
+.flash-result.ok {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+.flash-result.err {
+  color: var(--danger);
+  background: rgba(255, 61, 90, 0.08);
+}
+/* ── Port selector modal ── */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  width: 500px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+/* ── Crash report modal ── */
+.crash-modal .modal-header { color: var(--danger); }
+.crash-actions .spacer { flex: 1; }
+/* ── Profiles modal ── */
+.modal-header {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--accent-ink);
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 19px;
+}
+.modal-close:hover { color: var(--danger); }
+.port-item.selected {
+  border-color: var(--accent-ink);
+  background: var(--accent-faint);
+}
+/* Port already open in another console: shown but not selectable */
+/* ── Touch: neutralize the "stuck hover" ──
+   On devices without a fine pointer (mobile/tablet), the browser applies
+   :hover on tap and keeps it until something else is touched. We reset
+   the hover effects of interactive elements so they return to their base
+   state as soon as the finger lifts. The real states (.active,
+   .connected, .open) are NOT touched, so the selection highlight
+   se mantiene. */
+@media (hover: none) {
+  .ftab-graph:hover, .ftab-edit:hover, .ftab-close:hover { background: transparent; color: var(--text-dim); }
+  .ftab-add:hover { border-color: var(--border-hi); }
+  .send-btn:hover { background: transparent; color: var(--text-dim); }
+  .history-item:hover { background: var(--surface); color: var(--text); }
+  .modal-close:hover { color: var(--text-dim); }
+}
+/* ── Angular port: former inline styles ── */

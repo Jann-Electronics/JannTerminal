@@ -1,0 +1,57 @@
+{
+  "name": "jann-terminal",
+  "version": "1.0.0",
+  "description": "Serial monitor, plotter and flasher for ESP32 boards",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "desktop": "npm run build && cargo run --manifest-path desktop/Cargo.toml",
+    "server": "npm run build && cargo run --manifest-path desktop/Cargo.toml -- --server",
+    "demo": "npm run build && cargo run --manifest-path desktop/Cargo.toml -- --demo",
+    "mcp": "cargo run --quiet --manifest-path desktop/Cargo.toml -- --mcp",
+    "test": "ng test --watch=false && cargo test --manifest-path desktop/Cargo.toml",
+    "build:desktop": "node scripts/build-desktop.mjs",
+    "build:server": "node scripts/build-desktop.mjs --server",
+    "release": "npm run build:desktop && npm run build:server",
+    "icons": "node scripts/icons.mjs"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "private": true,
+  "packageManager": "npm@11.9.0",
+  "dependencies": {
+    "@angular/common": "^22.2.6",
+    "@angular/compiler": "^22.2.6",
+    "@angular/core": "^22.2.6",
+    "@angular/forms": "^22.2.6",
+    "@angular/platform-browser": "^22.2.6",
+    "@tauri-apps/api": "^2.12.4",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/addon-search": "^0.15.0",
+    "@xterm/xterm": "^5.5.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "uplot": "^1.6.31"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.2.7",
+    "@angular/cli": "^22.2.7",
+    "@angular/compiler-cli": "^22.2.6",
+    "@tauri-apps/cli": "^2.12.5",
+    "jsdom": "^30.1.3",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.0"
+  }
+}

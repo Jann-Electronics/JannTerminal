@@ -1,0 +1,5 @@
+.ws-item .path { font-family: var(--mono); }
+.hint .path { font-size: inherit; }
+
+/* host display (after the rules above, so they win) */
+:host { display: contents; }

@@ -1,0 +1,48 @@
+.port-list {
+  overflow-y: auto;
+  padding: 8px;
+}
+.port-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.1s;
+  margin-bottom: 4px;
+}
+.port-item:hover {
+  border-color: var(--border-hi);
+  background: var(--hover-soft);
+}
+.port-item.busy {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.port-item.busy:hover {
+  border-color: transparent;
+  background: transparent;
+}
+.port-busy {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+}
+.port-device {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--text);
+}
+.port-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.port-empty {
+  padding: 24px; text-align: center; font-family: var(--mono); font-size: 13px; color: var(--text-dim);
+}
+
+/* host display and former inline styles (after the rules above, so they win) */
+:host { display: contents; }

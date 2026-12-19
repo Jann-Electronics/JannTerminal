@@ -1,0 +1,20 @@
+[Unit]
+Description=JANN Terminal (ESP32 serial monitor & flasher) — server mode
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# User with access to the serial port (dialout group).
+User=pi
+# Folder where the executable / project lives.
+WorkingDirectory=/opt/jann-terminal
+# The server binary (JANN-Terminal-Server-<version>-linux-arm64 from the releases, or
+# npm run build:server), copied as /opt/jann-terminal/jann-terminal:
+ExecStart=/opt/jann-terminal/jann-terminal --server
+Environment=JANN_PORT=8081
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

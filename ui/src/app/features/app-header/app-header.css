@@ -1,0 +1,157 @@
+.theme-toggle .ic-theme-light {
+  display: none;
+}
+:host-context(:root.theme-light) .theme-toggle .ic-theme-dark {
+  display: none;
+}
+:host-context(:root.theme-light) .theme-toggle .ic-theme-light {
+  display: inline-block;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  height: 60px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.logo {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--accent-ink);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.logo span {
+  color: var(--text-dim);
+}
+.host-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.host-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  border-radius: 4px;
+  padding: 3px 8px;
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.host-chip:hover {
+  color: var(--text);
+  border-color: var(--accent, #4ad);
+}
+.host-chip.copied {
+  color: #2ecc71;
+  border-color: #2ecc71;
+}
+header.titlebar {
+  position: relative;
+  height: 42px;
+  padding: 0 0 0 16px;
+  gap: 12px;
+  user-select: none;
+}
+header.titlebar .logo {
+  font-size: 13px;
+}
+.title-center {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 14px;
+  max-width: 40vw;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+.title-center:hover {
+  color: var(--text); border-color: var(--border-hi);
+}
+.title-center.active {
+  color: var(--accent-ink); border-color: var(--accent-ink);
+}
+header.titlebar .logo {
+  white-space: nowrap; flex-shrink: 0;
+}
+.title-center {
+  flex-shrink: 0;
+}
+.title-center .tc-short {
+  display: none;
+}
+header.titlebar .host-badges {
+  min-width: 0; flex-shrink: 1;
+}
+header.titlebar .host-chip {
+  min-width: 48px; flex-shrink: 1;
+}
+.title-mid {
+  flex: 1;
+  min-width: 64px;
+  display: flex;
+  justify-content: center;
+  container-type: inline-size;
+}
+
+@container (max-width: 240px) {
+  .title-center {
+    padding: 0 10px;
+  }
+  .title-center .tc-long {
+    display: none;
+  }
+  .title-center .tc-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 768px) {
+  header.titlebar {
+    display: flex !important; height: 32px; padding-left: 12px;
+  }
+  header.titlebar .title-center {
+    display: none;
+  }
+  header.titlebar .logo {
+    font-size: 11px; letter-spacing: 1.5px;
+  }
+}
+
+.layout-btns {
+  display: flex;
+  gap: 4px;
+}
+
+@media (max-width: 768px) {
+  header {
+    display: none !important;
+  }
+  .layout-btns {
+    display: none;
+  }
+}
+
+/* host display and former inline styles (after the rules above, so they win) */
+:host { display: contents; }

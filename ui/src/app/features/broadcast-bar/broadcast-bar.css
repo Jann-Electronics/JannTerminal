@@ -1,0 +1,25 @@
+.bcast-lbl {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 11px; letter-spacing: 1px; color: var(--accent-ink);
+}
+.quick-chip.bcast-chip {
+  padding: 3px 10px; gap: 6px; opacity: 0.55;
+}
+.quick-chip.bcast-chip.on {
+  opacity: 1; border-color: var(--accent-ink); color: var(--accent-ink);
+}
+.quick-chip.bcast-chip.off.on {
+  border-style: dashed;
+}
+.input-bar.bcast {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+:host {
+  flex-shrink: 0; border-bottom: 1px solid var(--border-hi); background: var(--surface);
+}
+.bc-close {
+  margin-left: auto;
+}
+
+/* host display and former inline styles (after the rules above, so they win) */
+:host { display: block; }
+.input-bar.bcast { position: relative; }

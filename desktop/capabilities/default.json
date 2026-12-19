@@ -1,0 +1,27 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The app window loads the page from the app's own local server (http://127.0.0.1:<port>), which Tauri counts as a remote origin: it is allowed here, with the window commands of window.rs and desktop.rs (listed in build.rs).",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["http://127.0.0.1:*", "http://localhost:*"]
+  },
+  "permissions": [
+    "core:default",
+    "allow-window-frame",
+    "allow-window-cmd",
+    "allow-window-maximized",
+    "allow-window-theme",
+    "allow-pick-elf-path",
+    "allow-pick-save-path",
+    "allow-pick-log-path",
+    "allow-save-text-file",
+    "allow-save-data-url",
+    "allow-app-data-info",
+    "allow-app-data-open",
+    "allow-app-data-notice",
+    "allow-app-data-wipe",
+    "allow-claude-status",
+    "allow-claude-register"
+  ]
+}

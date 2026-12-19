@@ -1,0 +1,56 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you see, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connect the board
+        2. Click ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Where the app runs
+      options:
+        - Windows
+        - Linux (desktop)
+        - Linux (server only)
+        - Raspberry Pi
+        - macOS (from source)
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Board and connection
+      description: The chip, and the USB-serial adapter or native USB, if a board is involved.
+      placeholder: ESP32-S3, native USB
+  - type: checkboxes
+    id: demo
+    attributes:
+      label: Demo mode
+      options:
+        - label: It also happens with simulated boards (`--demo`)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: Console output, or `jann-terminal.log` from the data folder. Remove passwords and other private data.

@@ -1,0 +1,46 @@
+# Dependencies and UI builds
+node_modules/
+/dist/
+/dist-web/
+/.angular/
+/out-tsc/
+/coverage/
+
+# Generated binaries (npm run release)
+/release/
+/build/
+
+# Local development databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editors
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.sublime-workspace
+
+# Operating system
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Python (tools/: MCP, GIFs)
+.venv
+__pycache__
+*.pyc
+
+# Old local data
+uploads/
+
+# Development tools
+tools/.frames/
+.impeccable

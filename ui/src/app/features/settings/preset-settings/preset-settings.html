@@ -1,0 +1,34 @@
+@let p = panel();
+<div class="hint">
+  A preset is a console setup (filters, colors, quick commands, serial, alerts, view) kept in the app.
+  Apply it here or start a new console from it with <b>+</b>.
+</div>
+<div class="sec">SAVE THIS CONSOLE AS PRESET</div>
+<input type="text" class="sheet-input" [(ngModel)]="presets.name" [placeholder]="'name: ' + p.name()" (keydown.enter)="presets.save(p)" />
+@for (sec of presets.sections; track sec.key) {
+  <label class="alert-rule">
+    <input type="checkbox" [ngModel]="presets.isPicked(sec.key)" (ngModelChange)="presets.setPicked(sec.key, $event)" />
+    <span class="name">{{ sec.label }}</span>
+    <span class="cnt">{{ sec.count(p) }}</span>
+  </label>
+}
+<button class="ctrl-btn active" [disabled]="!presets.anyPicked()" (click)="presets.save(p)">SAVE PRESET</button>
+<div class="sep"></div>
+<div class="sec">PRESETS</div>
+@for (item of presets.list(); track item.name) {
+  <div class="ws-item">
+    <div class="ws-top"><span class="ws-name">{{ item.name }}</span><span class="ws-date">{{ item.saved }}</span></div>
+    <div class="ws-sub">{{ presets.sectionsText(item) }}</div>
+    <div class="btns">
+      <button class="ctrl-btn active" (click)="presets.apply(p, item.name)">APPLY</button>
+      <button class="ctrl-btn" (click)="presets.exportOne(item.name)">EXPORT</button>
+      <button class="ctrl-btn danger" (click)="presets.remove(item.name)">DELETE</button>
+    </div>
+  </div>
+} @empty {
+  <div class="hint">No presets yet.</div>
+}
+<div class="sep"></div>
+<div class="sec">IMPORT</div>
+<button class="ctrl-btn" (click)="pickFile()">IMPORT FILE…</button>
+<input #fileInput type="file" accept=".json,application/json" hidden (change)="onFile($event)" />

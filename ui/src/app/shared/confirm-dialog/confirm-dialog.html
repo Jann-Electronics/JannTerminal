@@ -1,0 +1,13 @@
+@if (confirm.current(); as req) {
+  <div class="confirm-bg" (click)="onBackdrop($event)" (keydown.escape)="confirm.answer(false)">
+    <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
+      <div class="confirm-title" id="confirm-title" [class.danger]="req.danger">{{ req.title }}</div>
+      <div class="confirm-msg" id="confirm-msg">{{ req.message }}</div>
+      <div class="confirm-actions">
+        <button class="ctrl-btn" (click)="confirm.answer(false)">CANCEL</button>
+        <button class="ctrl-btn" [class.active]="!req.danger" [class.danger]="req.danger" [appAutofocus]="req"
+          (click)="confirm.answer(true)">{{ req.ok }}</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,92 @@
+@let p = panel();
+@let host = shell.host();
+@let elf = p.elf();
+@let crashes = p.crashes().length;
+@let csv = p.csvRecs().length;
+@let rules = p.highlights().length;
+@let unseen = p.alertUnseen();
+@let alertsOn = p.alerts().on;
+@let overlay = panelUi.anyOverlay(p);
+<div class="sb-group sb-left">
+  <span role="button" tabindex="0" class="sb-item sb-menu" [class.open]="overlay" (click)="panelUi.toggleSideMenu(p)"
+    [title]="overlay ? 'Close' : 'Menu'">
+    <!-- closed: 3 vertical dots → open: the dots stretch into 3 lines -->
+    <svg class="icon mburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <path class="l1" /><path class="l2" /><path class="l3" />
+    </svg>
+  </span>
+  @if (p.activeChartOn()) {
+    @let onChart = p.mobileView() === 'chart';
+    <span role="button" tabindex="0" class="sb-item sb-view" (click)="layout.setMobileView(p, onChart ? 'console' : 'chart')"
+      [title]="onChart ? 'Show the console' : 'Show the chart'">
+      <svg class="icon" [class.on]="!onChart"><use href="#ic-type" /></svg>
+      <svg class="icon" [class.on]="onChart"><use href="#ic-chart" /></svg>
+    </span>
+  }
+  @if (p.logFile(); as f) {
+    <span role="button" tabindex="0" class="sb-item sb-log" (click)="panelUi.toggleSection(p, 'log')"
+      [title]="'Log file ' + f.name + (f.shown < f.total ? ' — the last ' + f.shown + ' of ' + f.total + ' lines' : ' — ' + f.total + ' lines') + ' (read-only)'">
+      <svg class="icon"><use href="#ic-save" /></svg>
+      <span class="sb-log-name">{{ f.name }}</span> · {{ f.shown < f.total ? f.shown + '/' + f.total : f.total }} lines
+    </span>
+  } @else {
+    <span role="button" tabindex="0" class="sb-item" (click)="panelUi.toggleSection(p, 'serial')"
+      [title]="p.connected() ? 'Serial settings' : 'Not connected — serial settings'">
+      <span class="sb-dot" [class.on]="p.connected()" [class.recon]="p.reconnecting()"></span>
+      {{ p.connected() ? p.port() + ' · ' + p.baud() + ' ' + serial.label(p) : p.reconnecting() ? 'reconnecting…' : 'disconnected' }}
+    </span>
+  }
+  @if (p.connected()) {
+    @let boots = chips.can(p, 'boots');
+    <span class="sb-item sb-static sb-rate" title="Incoming lines and bytes per second">{{ p.rate() | fmtRate }}</span>
+    @if (p.lines(); as l) {
+      <span role="button" tabindex="0" class="sb-item sb-lines" (click)="panelUi.toggleSection(p, 'serial')"
+        [title]="'DTR ' + (l.dtr ? 'on' : 'off') + ', RTS ' + (l.rts ? 'on' : 'off') + (p.link() ? ' (' + p.link()!.name + ')' : '')">
+        DTR{{ l.dtr ? '●' : '○' }} RTS{{ l.rts ? '●' : '○' }}
+      </span>
+    }
+    <span class="sb-item sb-static" [class.warn]="boots && p.boots()" [title]="boots ? bootTitle() : 'Connected for'">
+      <svg class="icon"><use href="#ic-refresh" /></svg>
+      @if (boots) { {{ p.boots() }} · } up {{ uptime() }}
+    </span>
+  }
+  @if (p.seqRun(); as run) {
+    @if (run.running) {
+      <span role="button" tabindex="0" class="sb-item sb-seq" (click)="panelUi.toggleSection(p, 'seq')"
+        [title]="'Sequence ' + run.name + ': ' + run.label + (run.fails ? ' — ' + run.fails + ' failed' : '')">
+        <svg class="icon"><use href="#ic-play" /></svg>
+        <span class="sb-seq-name">{{ run.name }}</span> {{ run.pass }}{{ run.repeat ? '/' + run.repeat : '' }}
+      </span>
+    }
+  }
+</div>
+<div class="sb-group sb-right">
+  @if (host.nameAddr || host.ipAddr) {
+    <!-- small windows: the app's address (the header with it is hidden) -->
+    <span role="button" tabindex="0" class="sb-item sb-host" [class.on]="shell.copied()" (click)="copyHost()"
+      [title]="shell.hostTitle()">{{ shell.copied() ? 'Copied ✓' : host.nameAddr || host.ipAddr }}</span>
+  }
+  @if (crashes) {
+    <span role="button" tabindex="0" class="sb-item danger" (click)="crash.toggle(p)" [title]="crashes + ' crash report(s) — click to view the last one'">
+      <svg class="icon"><use href="#ic-alert" /></svg> {{ crashes }}
+    </span>
+  }
+  @if (csv) {
+    <span class="sb-item rec" [title]="csvTitle()"><svg class="icon"><use href="#ic-record" /></svg> CSV{{ csv > 1 ? ' ×' + csv : '' }}</span>
+  }
+  <span role="button" tabindex="0" class="sb-item" [class.rec]="p.recording()" (click)="panelUi.toggleSection(p, 'log')"
+    [title]="p.recording() ? 'Saving session to ' + p.recording() : 'Session log (off)'">{{ p.recording() ? '● LOG' : 'LOG' }}</span>
+  <span role="button" tabindex="0" class="sb-item" [class.on]="rules" (click)="panelUi.toggleSection(p, 'hl')"
+    [title]="rules + ' highlight rule(s)'"><svg class="icon"><use href="#ic-brush" /></svg>{{ rules || '' }}</span>
+  @if (chips.can(p, 'elf')) {
+    <span role="button" tabindex="0" class="sb-item" [class.on]="elf?.status === 'ready'" [class.err]="elf?.status === 'error'"
+      (click)="panelUi.toggleSection(p, 'elf')" [title]="elf ? 'ELF: ' + elf.name + ' (' + elf.status + ')' : 'No .elf loaded (crash decoding off)'">
+      ELF {{ elf ? (elf.status === 'ready' ? '✓' : elf.status === 'loading' ? '…' : '✕') : '—' }}
+    </span>
+  }
+  <span role="button" tabindex="0" class="sb-item sb-bell" [class.on]="alertsOn" [class.ringing]="p.alertRing()"
+    (click)="panelUi.toggleSection(p, 'alerts')" [title]="alertsOn ? 'Alerts ON' : 'Alerts OFF'">
+    <svg class="icon"><use [attr.href]="alertsOn ? '#ic-bell' : '#ic-bell-off'" /></svg>
+    @if (unseen) { <span class="sb-badge">{{ unseen > 99 ? '99+' : unseen }}</span> }
+  </span>
+</div>

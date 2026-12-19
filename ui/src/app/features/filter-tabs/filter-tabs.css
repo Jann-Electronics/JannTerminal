@@ -1,0 +1,99 @@
+@media (max-width: 768px) {
+  .ftabs {
+    display: none !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .ftab {
+    min-height: 36px;
+  }
+}
+
+.ftabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.ftab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  min-height: 34px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.ftab:hover {
+  border-color: var(--accent-ink); color: var(--text);
+}
+.ftab.active {
+  color: var(--accent-ink);
+  border-color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+.ftab .ftab-count {
+  /* live counter: fixed-width digits + minimum width, so the tab (and
+  the icons next to it) don't jiggle every time the number changes */
+  font-family: var(--mono);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  min-width: 5ch;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dim);
+  background: var(--surface);
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+.ftab.active .ftab-count {
+  color: var(--accent-ink);
+}
+.search-bar input[type="text"] {
+  flex: 1; min-width: 120px;
+}
+.search-bar input.no-match {
+  border-color: var(--danger);
+}
+.search-count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  min-width: 56px;
+  text-align: center;
+}
+.search-count.none {
+  color: var(--danger);
+}
+.search-nav {
+  padding: 2px 8px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+@media (hover: none) {
+  .ftab:hover {
+    border-color: var(--border-hi); color: var(--text-dim);
+  }
+  .ftab.active:hover {
+    border-color: var(--accent-ink); color: var(--accent-ink);
+  }
+}
+
+/* host display and former inline styles (after the rules above, so they win) */
+:host { display: contents; }

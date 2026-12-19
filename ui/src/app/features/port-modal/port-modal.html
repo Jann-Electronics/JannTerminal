@@ -1,0 +1,26 @@
+@if (ui.portModalOpen()) {
+  <div class="modal-bg" (click)="onBackdrop($event)">
+    <div class="modal">
+      <div class="modal-header">
+        SELECT PORT — {{ store.consoleName(ui.portTarget()) }}
+        <button class="modal-close" (click)="conn.closePortSelect()"><svg class="icon"><use href="#ic-close" /></svg></button>
+      </div>
+      <div class="port-list">
+        @for (port of ui.ports(); track port.device) {
+          @let owner = conn.portOwner(port.device);
+          <div class="port-item" [class.busy]="owner" (click)="conn.pickPort(port.device)">
+            <div>
+              <div class="port-device">{{ port.device }}</div>
+              <div class="port-desc">{{ port.description }}</div>
+            </div>
+            @if (owner) {
+              <span class="port-busy">IN USE · {{ owner.name() }}</span>
+            }
+          </div>
+        } @empty {
+          <div class="port-empty">Waiting for USB devices… plug one in.</div>
+        }
+      </div>
+    </div>
+  </div>
+}

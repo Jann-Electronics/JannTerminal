@@ -1,0 +1,45 @@
+@let p = panel();
+@let a = p.alerts();
+@let counts = p.alertCounts();
+<div class="btns">
+  <button class="ctrl-btn" [class.active]="a.on" (click)="alerts.update(p, { on: !a.on })">ALERTS {{ a.on ? 'ON' : 'OFF' }}</button>
+  <button class="ctrl-btn" [class.active]="a.sound" (click)="alerts.update(p, { sound: !a.sound })">SOUND {{ a.sound ? 'ON' : 'OFF' }}</button>
+</div>
+<div class="sep"></div>
+<div class="sec">BUILT-IN</div>
+@for (r of alerts.builtins(p); track r.key) {
+  <label class="alert-rule" [title]="r.hint">
+    <input type="checkbox" [ngModel]="a.builtin[r.key]" (ngModelChange)="alerts.setBuiltin(p, r.key, $event)" />
+    <span class="name">
+      {{ r.label }}
+      @if (r.key === 'silence') {
+        &gt; <input type="number" class="sil-sec" min="1" [value]="a.silenceSec" (click)="$event.preventDefault(); $event.stopPropagation()" (change)="setSilence($event)" /> s
+      }
+    </span>
+    <select class="baud-sel snd-sel" [ngModel]="a.sounds[r.key]" (click)="$event.stopPropagation()"
+      (ngModelChange)="alerts.setSound(p, r.key, $event)" title="Sound for this alert">
+      @for (sd of sounds; track sd.key) { <option [ngValue]="sd.key">{{ sd.label }}</option> }
+    </select>
+    <span class="cnt" [class.hit]="counts[r.key]">{{ counts[r.key] || 0 }}</span>
+  </label>
+}
+<div class="sep"></div>
+<div class="sec">CUSTOM (text in the line)</div>
+@for (c of a.custom; track c.text; let i = $index) {
+  <div class="alert-rule">
+    <span class="name">{{ c.text }}</span>
+    <select class="baud-sel snd-sel" [ngModel]="c.sound" (ngModelChange)="alerts.setCustomSound(p, i, $event)" title="Sound for this alert">
+      @for (sd of sounds; track sd.key) { <option [ngValue]="sd.key">{{ sd.label }}</option> }
+    </select>
+    <span class="cnt" [class.hit]="counts['c:' + c.text]">{{ counts['c:' + c.text] || 0 }}</span>
+    <span role="button" tabindex="0" class="x" (click)="alerts.removePattern(p, i)" title="Remove"><svg class="icon"><use href="#ic-close" /></svg></span>
+  </div>
+}
+<div class="alert-add">
+  <input type="text" [(ngModel)]="p.alertNew" placeholder="e.g. MQTT disconnected" (keydown.enter)="alerts.addPattern(p)" />
+  <select class="baud-sel snd-sel" [(ngModel)]="p.alertNewSound" (ngModelChange)="sound.play($event)" title="Sound for the new alert">
+    @for (sd of sounds; track sd.key) { <option [ngValue]="sd.key">{{ sd.label }}</option> }
+  </select>
+  <button class="ctrl-btn" (click)="alerts.addPattern(p)">ADD</button>
+</div>
+<button class="ctrl-btn" (click)="alerts.resetCounts(p)">RESET COUNTERS</button>

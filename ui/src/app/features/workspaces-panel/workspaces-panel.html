@@ -1,0 +1,60 @@
+@if (ui.appDrawer() === 'workspace') {
+  @let count = store.panels().length;
+  <div class="app-drawer-backdrop" (click)="close()"></div>
+  <div class="drawer app-drawer" (keydown.escape)="close()">
+    <div class="drawer-head">
+      <button class="drawer-back" (click)="ws.back()" title="Back to the menu"><svg class="icon"><use href="#ic-back" /></svg></button>
+      <span class="drawer-title app-title"><svg class="icon"><use href="#ic-layers" /></svg> Workspaces</span>
+      <span role="button" tabindex="0" class="ftab-close" (click)="close()" title="Close (Esc)"><svg class="icon"><use href="#ic-close" /></svg></span>
+    </div>
+    <div class="drawer-body dsec">
+      <div class="hint">
+        A workspace is every console at once: names, setup and the board each one uses.
+        Load it later and the boards that are plugged in connect by themselves.
+      </div>
+      <div class="sec">CURRENT · {{ count }} CONSOLE{{ count === 1 ? '' : 'S' }}</div>
+      <input type="text" class="sheet-input" [(ngModel)]="ws.name" placeholder="workspace name" (keydown.enter)="ws.save()" />
+      <div class="btns">
+        <button class="ctrl-btn active" [disabled]="!ws.name().trim()" (click)="ws.save()">SAVE</button>
+        <button class="ctrl-btn" (click)="ws.exportFile()">EXPORT FILE…</button>
+      </div>
+      <div class="sep"></div>
+      <div class="sec">SAVED</div>
+      @for (w of ws.list(); track w.name) {
+        <div class="ws-item">
+          <div class="ws-top"><span class="ws-name">{{ w.name }}</span><span class="ws-date">{{ w.saved }}</span></div>
+          <div class="ws-sub">{{ w.consoles.join(' · ') }}</div>
+          <div class="btns">
+            <button class="ctrl-btn" (click)="ws.load(w.name)">LOAD</button>
+            <button class="ctrl-btn danger" (click)="ws.remove(w.name)">DELETE</button>
+          </div>
+        </div>
+      } @empty {
+        <div class="hint">No saved workspaces yet.</div>
+      }
+      <div class="sep"></div>
+      <div class="sec">IMPORT</div>
+      <button class="ctrl-btn" (click)="pickFile()">{{ ws.imported() ? ws.fileName() : 'IMPORT FILE…' }}</button>
+      <input #fileInput type="file" accept=".json,application/json" hidden (change)="onFile($event)" />
+      @if (ws.imported(); as doc) {
+        <div class="ws-item">
+          <div class="ws-top"><span class="ws-name">{{ doc.name || 'unnamed' }}</span><span class="ws-date">{{ doc.saved || '' }}</span></div>
+          <div class="ws-sub">{{ ws.importedNames() }}</div>
+          <button class="ctrl-btn active" (click)="ws.applyImported()">LOAD THIS WORKSPACE</button>
+        </div>
+      }
+      @if (ws.report(); as report) {
+        <div class="sep"></div>
+        <div class="sec">LOADED</div>
+        @for (r of report; track $index) {
+          <div class="ws-report" [class]="'ws-report ' + r.status">
+            <span class="ws-name">{{ r.console }}</span>
+            <span>{{ r.status === 'connected' ? 'connected · ' + r.port
+              : r.status === 'missing' ? 'board not found' + (r.port ? ' (' + r.port + ')' : '')
+              : r.status === 'error' ? 'error: ' + (r.msg || '') : 'no board' }}</span>
+          </div>
+        }
+      }
+    </div>
+  </div>
+}

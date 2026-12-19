@@ -1,0 +1,97 @@
+@let p = panel();
+@let tsMode = view.tsMode(p);
+@if (ui.gridTitles()) {
+  <div class="ph-title">
+    <span class="tab-dot" [class.connected]="p.connected()" [class.flashing]="p.flashing()" [class.reconnecting]="p.reconnecting()"></span>
+    @if (p.editingLabel()) {
+      <input class="tab-label-input" appAutofocus [(ngModel)]="p.label" (click)="$event.stopPropagation()"
+        (blur)="conn.commitLabel(p)" (keydown.enter)="conn.commitLabel(p)" (keydown.escape)="p.editingLabel.set(false)" />
+    } @else {
+      <span class="ph-name" (dblclick)="$event.stopPropagation(); p.editingLabel.set(true)" [title]="p.name() + ' — double click to rename'">{{ p.name() }}</span>
+    }
+    @if (store.panels().length > 1 && !p.editingLabel()) {
+      <span role="button" tabindex="0" class="ph-close" (click)="$event.stopPropagation(); conn.closeConsole(p)" title="Close this console">
+        <svg class="icon"><use href="#ic-close" /></svg>
+      </span>
+    }
+  </div>
+  <span class="ph-sep"></span>
+}
+@if (!p.flashing()) {
+  <button class="ctrl-btn nowrap" [class.active]="p.consolePaused()" (click)="view.toggleConsolePause(p)"
+    [title]="p.consolePaused() ? 'Console paused — click to resume (lines kept arriving)' : 'Pause the console (data keeps being received and recorded)'">
+    @if (p.consolePaused()) {
+      <svg class="icon"><use href="#ic-play" /></svg> +{{ pending() }}
+    } @else {
+      <svg class="icon"><use href="#ic-pause" /></svg>
+    }
+  </button>
+  <button class="ctrl-btn hdr-wide" [class.active]="!p.autoScroll()" (click)="view.toggleAutoScroll(p)"
+    [title]="p.autoScroll() ? 'Follow latest output (on) — click to freeze scroll' : 'Scroll frozen — click to follow latest output'">
+    <svg class="icon"><use href="#ic-scroll-down" /></svg>
+  </button>
+  <button class="ctrl-btn hdr-wide" [class.active]="p.search.open()" (click)="terminal.toggleSearch(p)" title="Search in console (Ctrl+F)">
+    <svg class="icon"><use href="#ic-search" /></svg>
+  </button>
+  <button class="ctrl-btn danger" (click)="conn.clearPanel(p)" title="Clear console"><svg class="icon"><use href="#ic-trash" /></svg></button>
+  <span class="ph-sep"></span>
+  <div class="pop-wrap">
+    <button class="ctrl-btn nowrap" [class.open]="p.viewOpen()" (click)="p.viewOpen.set(!p.viewOpen())"
+      title="View: ANSI colors, time column, echo, font size">VIEW ▾</button>
+    @if (p.viewOpen()) {
+      <div class="pop view-pop" appAnchoredPop (click)="$event.stopPropagation()">
+        <!-- narrow console: these two leave the header and live here -->
+        <div class="row hdr-narrow">
+          <span>SCROLL</span>
+          <button class="ctrl-btn" [class.active]="p.autoScroll()" (click)="view.toggleAutoScroll(p)">{{ p.autoScroll() ? 'FOLLOW' : 'FROZEN' }}</button>
+        </div>
+        <div class="row hdr-narrow">
+          <span>SEARCH</span>
+          <button class="ctrl-btn" [class.active]="p.search.open()" (click)="p.viewOpen.set(false); terminal.toggleSearch(p)" title="Ctrl+F">FIND</button>
+        </div>
+        <div class="row">
+          <span>COLORS</span>
+          <button class="ctrl-btn" [class.active]="p.ansi()" (click)="view.toggleAnsi(p)">ANSI {{ p.ansi() ? 'ON' : 'OFF' }}</button>
+        </div>
+        <div class="row">
+          <span>TIME</span>
+          <div class="seg">
+            <button class="ctrl-btn" [class.active]="tsMode === 'off'" (click)="view.setTsMode(p, 'off')">OFF</button>
+            <button class="ctrl-btn" [class.active]="tsMode === 'clock'" (click)="view.setTsMode(p, 'clock')">CLOCK</button>
+            <button class="ctrl-btn" [class.active]="tsMode === 'delta'" (click)="view.setTsMode(p, 'delta')" title="Time since the previous line in this tab">Δt</button>
+          </div>
+        </div>
+        <div class="row">
+          <span>ECHO</span>
+          <button class="ctrl-btn" [class.active]="p.showEcho()" (click)="view.toggleEcho(p)" title="Show the commands you send">{{ p.showEcho() ? 'ON' : 'OFF' }}</button>
+        </div>
+        <div class="row">
+          <span>FONT</span>
+          <div class="seg">
+            <button class="ctrl-btn" (click)="terminal.setFontSize(p, p.fontSize() - 1)">A−</button>
+            <button class="ctrl-btn" (click)="terminal.resetFontSize(p)" title="Default size">{{ p.fontSize() }}px</button>
+            <button class="ctrl-btn" (click)="terminal.setFontSize(p, p.fontSize() + 1)">A+</button>
+          </div>
+        </div>
+        <div class="hint">Ctrl + wheel / Ctrl +/− also change the font.</div>
+      </div>
+    }
+  </div>
+  <div class="ph-spacer"></div>
+  @if (chips.can(p, 'flash')) {
+    <button class="ctrl-btn" [class.active]="p.showFlash()" [class.dimmed]="!p.connected()" [disabled]="!p.connected()" (click)="flash.toggle(p)"
+      [title]="p.showFlash() ? 'Close flash panel' : 'Flash firmware'">
+      <svg class="icon"><use href="#ic-bolt" /></svg>
+    </button>
+  }
+  <button class="ctrl-btn" [class.active]="p.drawer()" (click)="panelUi.toggleDrawer(p)" title="Console settings: serial, log, alerts, colors, ELF, presets">
+    <svg class="icon"><use href="#ic-settings" /></svg>
+  </button>
+  <button class="ctrl-btn" [class.connected]="p.connected()" [class.danger]="p.connected() || p.reconnecting() || p.logFile()" [class.reconnecting]="p.reconnecting()"
+    [title]="p.logFile() ? 'Close the log file' : p.reconnecting() ? 'Reconnecting… (click to cancel)' : ''" (click)="conn.toggleConnection(p)">
+    {{ p.logFile() ? 'CLOSE' : p.reconnecting() ? 'RECON…' : p.connected() ? 'DISC' : 'CONN' }}
+  </button>
+} @else {
+  <div class="ph-spacer"></div>
+  <span class="flashing-label">{{ p.amFlashing() ? 'FLASHING...' : 'REMOTE FLASHING...' }}</span>
+}

@@ -1,0 +1,41 @@
+@if (ui.appDrawer() === 'data') {
+  @let info = data.info();
+  <div class="app-drawer-backdrop" (click)="data.close()"></div>
+  <div class="drawer app-drawer" (keydown.escape)="data.close()">
+    <div class="drawer-head">
+      <button class="drawer-back" (click)="data.back()" title="Back to the menu"><svg class="icon"><use href="#ic-back" /></svg></button>
+      <span class="drawer-title app-title"><svg class="icon"><use href="#ic-folder" /></svg> App data</span>
+      <span role="button" tabindex="0" class="ftab-close" (click)="data.close()" title="Close (Esc)"><svg class="icon"><use href="#ic-close" /></svg></span>
+    </div>
+    <div class="drawer-body dsec">
+      <div class="hint">
+        JANN Terminal is a single file with no installer. Everything it remembers is kept in these folders on this PC.
+      </div>
+      <div class="sec">FOLDERS{{ info ? ' · ' + size(data.total()) : '' }}</div>
+      @for (f of info?.folders ?? []; track f.kind) {
+        <div class="ws-item">
+          <div class="ws-top"><span class="ws-name">{{ names[f.kind].title }}</span><span class="ws-date">{{ size(f.bytes) }}</span></div>
+          <div class="ws-sub">{{ names[f.kind].what }}</div>
+          <div class="path">{{ f.path }}</div>
+          <div class="btns">
+            <button class="ctrl-btn" (click)="data.openFolder(f.kind)"><svg class="icon"><use href="#ic-folder" /></svg> OPEN FOLDER</button>
+          </div>
+        </div>
+      } @empty {
+        <div class="hint">{{ info ? 'No app folders found.' : 'Reading…' }}</div>
+      }
+      @if (info?.logs; as logs) {
+        <div class="hint">Session logs and CSV recordings are yours: they are saved in <span class="path">{{ logs }}</span> and are never deleted here.</div>
+      }
+      <div class="sep"></div>
+      <div class="sec">REMOVE</div>
+      <div class="hint">
+        Deletes both folders and closes the app: consoles and their setup, presets, workspaces and .elf copies are lost.
+        To remove JANN Terminal completely, delete its program file afterwards.
+      </div>
+      <button class="ctrl-btn danger" [disabled]="data.closing() || !info?.folders?.length" (click)="data.wipe()">
+        <svg class="icon"><use href="#ic-trash" /></svg> {{ data.closing() ? 'CLOSING…' : 'DELETE AND EXIT' }}
+      </button>
+    </div>
+  </div>
+}

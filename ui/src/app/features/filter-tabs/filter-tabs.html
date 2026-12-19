@@ -1,0 +1,54 @@
+@let p = panel();
+@let active = p.activeFilterId();
+<div class="ftabs">
+  <button class="ftab" [class.active]="active === null" (click)="filters.select(p, null)">
+    ALL <span class="ftab-count">{{ allCount() }}</span>
+  </button>
+  @for (f of p.filters(); track f.id) {
+    <button class="ftab" [class.active]="active === f.id" (click)="filters.select(p, f.id)" [title]="matchTitle(f)">
+      {{ f.label }}
+      <span class="ftab-count">{{ count(f) }}</span>
+      <span role="button" tabindex="0" class="ftab-graph" [class.on]="f.chart.on()" (click)="$event.stopPropagation(); filters.toggleChart(p, f)"
+        [title]="f.chart.on() ? 'Hide chart' : 'Plot values (key:number) from this filter'"><svg class="icon"><use href="#ic-chart" /></svg></span>
+      <span role="button" tabindex="0" class="ftab-hide" [class.on]="f.hideInAll" (click)="$event.stopPropagation(); filters.toggleHideInAll(p, f)"
+        [title]="f.hideInAll ? 'Hidden from ALL — click to show again' : 'Hide these lines from ALL'"><svg class="icon"><use href="#ic-eye-off" /></svg></span>
+      <span role="button" tabindex="0" class="ftab-edit" (click)="$event.stopPropagation(); filters.startEdit(p, f)" title="Edit filter"><svg class="icon"><use href="#ic-edit" /></svg></span>
+      <span role="button" tabindex="0" class="ftab-close" (click)="$event.stopPropagation(); filters.remove(p, f.id)" title="Delete filter"><svg class="icon"><use href="#ic-close" /></svg></span>
+    </button>
+  }
+  <button class="ftab-add" [class.active]="p.showFilterForm() && !p.editingFilterId()" (click)="filters.startNew(p)" title="New filter">+</button>
+</div>
+
+@if (p.showFilterForm() && p.drawer() !== 'filter') {
+  @let nf = p.newFilter;
+  <div class="ftab-form" (keydown.escape)="filters.closeForm(p)">
+    <span class="ftab-form-label" [title]="p.editingFilterId() ? 'Editing filter' : 'New filter'">
+      <svg class="icon"><use [attr.href]="p.editingFilterId() ? '#ic-edit' : '#ic-chart'" /></svg>
+    </span>
+    <input type="text" [appAutofocus]="p.editingFilterId()" [(ngModel)]="nf.pattern" placeholder="word / pattern" (keydown.enter)="filters.submit(p)" />
+    <label title="Whole word (won't match inside compound words)"><input type="checkbox" [(ngModel)]="nf.wholeWord" [disabled]="nf.regex()" /> W</label>
+    <label title="Treat as regular expression"><input type="checkbox" [(ngModel)]="nf.regex" /> .*</label>
+    <label title="Case sensitive"><input type="checkbox" [(ngModel)]="nf.caseSensitive" /> Aa</label>
+    <label title="Hide matching lines from the ALL tab (they still show in this filter's tab)">
+      <input type="checkbox" [(ngModel)]="nf.hideInAll" /> <svg class="icon"><use href="#ic-eye-off" /></svg> ALL
+    </label>
+    <button class="ftab-ok" (click)="filters.submit(p)">{{ p.editingFilterId() ? 'SAVE' : 'OK' }}</button>
+    <span role="button" tabindex="0" class="ftab-close" (click)="filters.closeForm(p)" title="Cancel"><svg class="icon"><use href="#ic-close" /></svg></span>
+  </div>
+}
+
+@if (p.search.open()) {
+  @let s = p.search;
+  <div class="ftab-form search-bar" (keydown.escape)="terminal.closeSearch(p)">
+    <span class="ftab-form-label" title="Search"><svg class="icon"><use href="#ic-search" /></svg></span>
+    <input type="text" [appAutofocus]="s.focusReq()" autofocusSelect [(ngModel)]="s.term" [class.no-match]="s.term() && s.count() === 0"
+      placeholder="search…" (ngModelChange)="terminal.runSearch(p)" (keydown.enter)="searchEnter($event)" />
+    <span class="search-count" [class.none]="s.term() && s.count() === 0">{{ searchResult() }}</span>
+    <button class="ctrl-btn search-nav" (click)="terminal.searchStep(p, -1)" title="Previous (Shift+Enter)">↑</button>
+    <button class="ctrl-btn search-nav" (click)="terminal.searchStep(p, 1)" title="Next (Enter)">↓</button>
+    <label title="Whole word"><input type="checkbox" [(ngModel)]="s.wholeWord" [disabled]="s.regex()" (ngModelChange)="terminal.runSearch(p)" /> W</label>
+    <label title="Regular expression"><input type="checkbox" [(ngModel)]="s.regex" (ngModelChange)="terminal.runSearch(p)" /> .*</label>
+    <label title="Case sensitive"><input type="checkbox" [(ngModel)]="s.caseSensitive" (ngModelChange)="terminal.runSearch(p)" /> Aa</label>
+    <span role="button" tabindex="0" class="ftab-close" (click)="terminal.closeSearch(p)" title="Close (Esc)"><svg class="icon"><use href="#ic-close" /></svg></span>
+  </div>
+}

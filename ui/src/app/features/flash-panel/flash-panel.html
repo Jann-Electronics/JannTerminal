@@ -1,0 +1,186 @@
+@let p = panel();
+@let names = p.fullFileNames();
+@let handles = p.fullHandles();
+<div class="flash-title">
+  <svg class="icon"><use href="#ic-bolt" /></svg>
+  {{ p.flashObserver() ? opBusy[p.flashOp()] : 'FLASH FIRMWARE' }} — {{ p.name() }}
+</div>
+@if (p.flashObserver()) {
+  <div class="flash-observer-banner">Another user is working on this board's flash. Watching progress (read-only)…</div>
+} @else if (batchSource(); as src) {
+  <div class="flash-observer-banner">Batch: flashing the firmware picked on {{ src.name() }}.</div>
+  <div class="flash-row">
+    <button class="flash-cancel" [disabled]="p.flashing()" (click)="flash.close(p)"
+      [title]="p.flashing() ? 'A flash in progress can\'t be stopped' : ''">CLOSE</button>
+  </div>
+} @else {
+  <div class="flash-row tight wrap">
+    <button class="ctrl-btn" [class.active]="p.flashMode() === 'single'" (click)="p.flashMode.set('single')">SINGLE BIN</button>
+    <button class="ctrl-btn" [class.active]="p.flashMode() === 'full'" (click)="p.flashMode.set('full')">FULL FLASH</button>
+    <button class="ctrl-btn" [class.active]="p.flashMode() === 'tools'" (click)="p.flashMode.set('tools')"
+      title="Partition table, backups and erasing">TOOLS</button>
+  </div>
+  @if (p.flashMode() === 'single') {
+    @let target = p.singleTarget();
+    <div class="flash-row tight wrap">
+      @for (t of chips.flashSingle(p); track t.key) {
+        <button class="ctrl-btn" [class.active]="target === t.key" (click)="flash.selectSingleTarget(p, t)" [title]="t.label + ' @ ' + (t.addr || 'custom')">{{ t.label }}</button>
+      }
+    </div>
+    <div class="flash-row addr-row">
+      <span class="flash-addr-label">ADDR</span>
+      <input type="text" class="flash-addr-input" [(ngModel)]="p.singleAddr" placeholder="0x10000"
+        [readonly]="target !== 'custom'" [class.editable]="target === 'custom'" />
+    </div>
+    <div role="button" tabindex="0" class="drop-zone" [class.has-file]="names[target]" [class.drag-over]="p.dragOver()"
+      (click)="pick('flashFile', singleInput)" (dragenter)="dragTo($event, null)" (dragover)="dragTo($event, null)" (dragleave)="dragLeave(null)"
+      (drop)="drop($event, 'flashFile')"
+      [title]="handles[target] ? 'Remembered file — re-read from disk on every FLASH' : names[target] || ''">
+      @if (handles[target]) { <svg class="icon dz-live"><use href="#ic-refresh" /></svg> }
+      {{ names[target] || 'drop a .bin — writes at ' + (p.singleAddr() || '0x10000') }}
+      @if (names[target]) {
+        <span role="button" tabindex="0" class="dz-clear" (click)="$event.stopPropagation(); flash.clearFile(p, 'flashFile')" title="Remove this file">
+          <svg class="icon"><use href="#ic-close" /></svg>
+        </span>
+      }
+    </div>
+    <input #singleInput type="file" accept=".bin" hidden (change)="flash.onFileChange($event, p, 'flashFile')" />
+  } @else if (p.flashMode() === 'tools') {
+    @let ready = flash.toolsReady(p);
+    <div class="tools-hint">Each action resets the board into its bootloader and restarts it when done.</div>
+    <div class="flash-row tight wrap">
+      <button class="ctrl-btn" [disabled]="!ready" (click)="flash.readPartitions(p)">READ PARTITION TABLE</button>
+      <button class="ctrl-btn" [disabled]="!ready" (click)="flash.readCoreDump(p)"
+        title="Read the core dump saved on the flash after a crash and decode it with the .elf">READ CORE DUMP</button>
+      <button class="ctrl-btn" [disabled]="!ready" (click)="flash.readAll(p)" title="Read the whole flash into a .bin">BACKUP ENTIRE FLASH</button>
+      <button class="ctrl-btn danger" [disabled]="!ready" (click)="flash.eraseAll(p)">ERASE ENTIRE FLASH</button>
+    </div>
+    @if (p.partitions(); as parts) {
+      <div class="part-list">
+        @for (part of parts; track part.offset) {
+          <div class="part-row">
+            <div class="part-info">
+              <span class="part-label">{{ part.label }}</span>
+              <span class="part-meta">
+                <span>{{ part.kind }} · {{ part.subtype }}</span>
+                <span>{{ fmtAddr(part.offset) }} · {{ fmtBytes(part.size) }}</span>
+                @if (part.encrypted) { <span>encrypted</span> }
+              </span>
+            </div>
+            <button class="ctrl-btn" [disabled]="!ready" (click)="flash.readPartition(p, part)" [title]="'Back up ' + part.label + ' into a .bin'">READ</button>
+            <button class="ctrl-btn danger" [disabled]="!ready" (click)="flash.erasePartition(p, part)" [title]="'Erase ' + part.label">ERASE</button>
+          </div>
+        }
+      </div>
+    }
+    @if (p.flashRead(); as r) {
+      <div class="read-result">
+        <span class="read-name" [title]="r.name">{{ r.name }}</span>
+        <span class="part-meta">{{ fmtBytes(r.size) }} from {{ fmtAddr(r.offset) }}</span>
+        <button class="flash-go" [disabled]="p.flashing()" (click)="flash.saveRead(p)">SAVE .BIN</button>
+      </div>
+    }
+  } @else {
+    @let addrs = p.fullAddrs();
+    @let build = p.buildInfo();
+    <div class="build-row">
+      @if (build) {
+        <svg class="icon build-ic" [class.live]="build.live"><use [attr.href]="build.live ? '#ic-refresh' : '#ic-folder'" /></svg>
+        <span class="build-name" [title]="build.live ? 'Read again on every FLASH: rebuild, press FLASH' : 'Read once: pick it again after a rebuild'">
+          {{ build.kind === 'esp-idf' ? 'ESP-IDF' : build.kind === 'platformio' ? 'PlatformIO' : 'Build' }} · {{ build.name }}
+          @if (build.elf) { <span class="build-elf">· {{ build.elf }}</span> }
+        </span>
+        <span role="button" tabindex="0" class="build-x" (click)="flash.dropBuild(p)" title="Stop reading this folder (the files stay)">
+          <svg class="icon"><use href="#ic-close" /></svg>
+        </span>
+      } @else {
+        <button class="ctrl-btn build-pick" (click)="flash.pickBuild(p)"
+          title="The ESP-IDF build folder (flasher_args.json) or the PlatformIO project / .pio/build/<env>: every file and address, and the .elf of the same build">
+          <svg class="icon"><use href="#ic-folder" /></svg> FROM BUILD FOLDER…
+        </button>
+      }
+    </div>
+    @if (build?.notes?.length) {
+      <div class="build-notes">@for (n of build!.notes; track n) { <div>{{ n }}</div> }</div>
+    }
+    <div class="slot-list">
+      @for (slot of chips.flashSlots(p); track slot.key) {
+        <div class="slot-row">
+          <input type="text" class="flash-addr-input editable slot-addr" [ngModel]="addrs[slot.key]" (ngModelChange)="flash.setAddr(p, slot.key, $event)"
+            [placeholder]="slot.addr || 'auto'" [title]="slot.key + ' address' + (slot.addr ? '' : ' — empty: where the detected chip expects it')" />
+          <div role="button" tabindex="0" class="drop-zone slot-zone"
+            [class.has-file]="names[slot.key]" [class.drag-over]="p.dragKey() === slot.key"
+            (click)="pick(slot.key, slotInput)" (dragenter)="dragTo($event, slot.key)" (dragover)="dragTo($event, slot.key)"
+            (dragleave)="dragLeave(slot.key)" (drop)="drop($event, slot.key)"
+            [title]="handles[slot.key] ? 'Remembered file — re-read from disk on every FLASH' : names[slot.key] || slot.label">
+            @if (handles[slot.key]) { <svg class="icon dz-live"><use href="#ic-refresh" /></svg> }
+            {{ names[slot.key] || slot.label }}
+            @if (names[slot.key]) {
+              <span role="button" tabindex="0" class="dz-clear" (click)="$event.stopPropagation(); flash.clearFile(p, slot.key)" title="Remove this file">
+                <svg class="icon"><use href="#ic-close" /></svg>
+              </span>
+            }
+          </div>
+          <input #slotInput type="file" accept=".bin" hidden (change)="flash.onFileChange($event, p, slot.key)" />
+        </div>
+      }
+    </div>
+  }
+  @let batch = flash.batchTargets(p);
+  @if (p.flashMode() !== 'tools') {
+    @let others = flash.batchCandidates(p);
+    @if (others.length) {
+      @let picked = p.batchWith();
+      <div class="batch-pick">
+        <span class="flash-addr-label" title="The same files, addresses and baud on these consoles too, in parallel">ALSO FLASH</span>
+        <div class="flash-row tight wrap">
+          @for (q of others; track q.idx) {
+            <button class="ctrl-btn" [class.active]="picked.includes(q.idx)" [disabled]="p.flashing()"
+              (click)="flash.toggleBatch(p, q)" [class.unready]="!flash.batchReady(q)"
+              [title]="flash.batchReady(q) ? q.port() + ' — ' + q.chip() : q.name() + ' is ' + (q.flashing() ? 'busy with its flash' : 'not connected') + ': it is skipped'">{{ q.name() }}</button>
+          }
+          @if (others.length > 1) {
+            <button class="ctrl-btn" [disabled]="p.flashing()" (click)="flash.toggleBatchAll(p)">ALL</button>
+          }
+        </div>
+      </div>
+    }
+  }
+  @let run = flash.batchRunPanels(p);
+  @if (run.length && p.flashMode() !== 'tools') {
+    <div class="batch-run">
+      @for (r of run; track r.q.idx) {
+        @let q = r.q;
+        @let st = r.state;
+        <div class="batch-row" [class.ok]="st === 'ok'" [class.err]="st === 'err'">
+          <span class="part-label">{{ q.name() }}</span>
+          <span class="part-meta">{{ q.port() }}</span>
+          <span class="batch-st">{{ st === 'ok' ? '✓ DONE' : st === 'err' ? '✗ FAILED' : 'FLASHING…' }}</span>
+        </div>
+      }
+    </div>
+  }
+  <div class="flash-row">
+    <select class="flash-baud" [(ngModel)]="p.flashBaud">
+      @for (b of chips.flashBauds(p); track b) { <option [ngValue]="b">{{ b }} baud</option> }
+    </select>
+    @if (p.flashMode() !== 'tools') {
+      <button class="flash-go" [disabled]="!flash.canFlash(p) || p.flashing()" (click)="flash.start(p)"
+        [title]="p.connected() ? '' : 'Connect the board to flash it'">{{ p.flashing() ? 'FLASHING...' : batch.length ? 'FLASH ' + (batch.length + 1) + ' BOARDS' : 'FLASH NOW' }}</button>
+    }
+    <button class="flash-cancel" [disabled]="p.flashing()" (click)="flash.close(p)"
+      [title]="p.flashing() ? 'A flash in progress can\'t be stopped' : ''">CLOSE</button>
+  </div>
+}
+<!-- esptool output, escaped and colored by FlashService.appendLog -->
+<div class="flash-log" #log [innerHTML]="p.flashLog()"></div>
+@if (p.flashResult() === true) {
+  @if (p.flashOp() === 'coredump' && p.coredumpFound() === 'none') {
+    <div class="flash-result">NO CORE DUMP STORED ON THE BOARD</div>
+  } @else if (p.flashOp() === 'coredump' && p.coredumpFound() === 'error') {
+    <div class="flash-result err">CORE DUMP NOT DECODED — SAVE THE .BIN, SEE THE OUTPUT</div>
+  } @else {
+    <div class="flash-result ok">✓ {{ opResult[p.flashOp()] }}</div>
+  }
+}
+@if (p.flashResult() === false) { <div class="flash-result err">✗ {{ p.flashOp() === 'write' ? 'FLASH' : 'OPERATION' }} FAILED — CHECK OUTPUT</div> }

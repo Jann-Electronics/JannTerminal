@@ -1,0 +1,34 @@
+@let p = panel();
+@let path = p.recording();
+<div class="hint">Saves the whole session of this console to a file (what is in the buffer + every new line), until you stop it or close the app.</div>
+<div class="row">
+  <span>STATUS</span>
+  <span [class.reclabel]="path">{{ path ? '● recording' : 'off' }}</span>
+</div>
+@if (path) { <div class="path">{{ path }}</div> }
+<label class="alert-rule" [title]="path ? 'Applies to the next log' : ''">
+  <input type="checkbox" [ngModel]="log.ansi()" (ngModelChange)="log.setAnsi($event)" />
+  <span class="name">Keep colors (ANSI codes)</span>
+</label>
+<div class="hint">With colors, an opened log looks as it did live; a text editor shows the codes as <code>[0;32m</code>.</div>
+<button class="ctrl-btn rec-btn" [class.recording]="path" (click)="log.toggle(p)">{{ path ? 'STOP LOG' : 'START LOG…' }}</button>
+<div class="sep"></div>
+<div class="sec">OPEN A SAVED LOG</div>
+@if (p.logFile(); as f) {
+  <div class="row"><span>SHOWING</span><span>{{ f.name }}</span></div>
+  <div class="btns">
+    <button class="ctrl-btn" (click)="log.pickAndOpen(p)">OPEN ANOTHER…</button>
+    <button class="ctrl-btn" (click)="conn.closeLog(p)">CLOSE LOG</button>
+  </div>
+} @else {
+  <div class="hint">{{ log.canOpenHere(p) ? 'Shows a .log or .txt file in this console, read-only: search, filters, charts and crash decoding work on it.' : 'This console has a board: the file opens in a new console, read-only.' }}</div>
+  <button class="ctrl-btn" (click)="log.pickAndOpen(p)">OPEN LOG…</button>
+}
+<div class="sep"></div>
+<div class="sec">CONSOLE HISTORY</div>
+<div class="hint">Lines each console keeps, for every viewer: what search, filters and charts see, and what a page opened later gets. Fewer drops the oldest lines now.</div>
+<div class="seg">
+  @for (n of choices; track n) {
+    <button class="ctrl-btn" [class.active]="store.bufferMax() === n" (click)="conn.setBufferLines(n)" [title]="n + ' lines'">{{ label(n) }}</button>
+  }
+</div>

@@ -1,0 +1,131 @@
+.side-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 69;
+  background: rgba(0, 0, 0, 0.45);
+}
+.side-menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(300px, 88%);
+  z-index: 70;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface);
+  border-right: 1px solid var(--border-hi);
+  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.35);
+  animation: side-in 0.15s ease-out;
+}
+.sm-head {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sm-logo {
+  font-family: var(--mono); font-size: 12px; color: var(--accent-ink); letter-spacing: 2px;
+}
+.sm-sec {
+  margin-top: 10px; margin-bottom: 2px; font-family: var(--mono); font-size: 11px; letter-spacing: 2px; color: var(--text-dim);
+}
+.sm-list {
+  display: flex; flex-direction: column; border-top: 1px solid var(--border);
+}
+.sm-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 6px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.sm-item:hover:not(:disabled) {
+  background: var(--hover);
+}
+.sm-item:disabled {
+  opacity: 0.4; cursor: not-allowed;
+}
+.sm-item .lbl {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sm-item .lbl.add {
+  color: var(--accent-ink);
+}
+.sm-item .val {
+  font-family: var(--mono); font-size: 11px; color: var(--text-dim);
+}
+.sm-item .val.on {
+  color: var(--accent-ink);
+}
+.sm-item .chev {
+  color: var(--text-dim); font-size: 15px; line-height: 1;
+}
+.sm-item.danger {
+  color: var(--danger);
+}
+.sm-item.current {
+  box-shadow: inset 3px 0 0 var(--accent); color: var(--accent-ink);
+}
+.sm-font {
+  cursor: default;
+}
+.sm-font:hover {
+  background: transparent !important;
+}
+.sm-item.sm-filter {
+  flex-direction: column; align-items: stretch; gap: 2px; padding-top: 6px; padding-bottom: 4px;
+}
+.smf-top {
+  display: flex; align-items: center; gap: 12px; cursor: pointer;
+}
+.smf-top .lbl {
+  white-space: normal; word-break: break-all;
+}
+.smf-actions {
+  display: flex; align-items: center; gap: 14px; padding-left: 26px;
+}
+.smf-actions > span {
+  font-size: 15px; padding: 3px;
+}
+.sm-filter {
+  display: flex; align-items: center; gap: 2px;
+}
+
+@media (max-width: 768px) {
+  .side-menu {
+    left: 0 !important;      /* beats the desktop drawer rule below */
+    right: auto !important;
+    bottom: 61px !important;
+    width: max(260px, 58%) !important;
+    max-width: 100%;
+    border: none !important;
+    border-right: 1px solid var(--border-hi) !important;
+    background: color-mix(in srgb, var(--surface) 80%, transparent) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 14px 16px;
+    box-shadow: none;
+  }
+  .side-backdrop {
+    bottom: 61px; background: transparent;
+  }
+}
+
+.sm-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* host display and former inline styles (after the rules above, so they win) */
+:host { display: contents; }

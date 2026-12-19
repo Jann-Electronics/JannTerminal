@@ -1,0 +1,52 @@
+/* the run in progress (or the last one) */
+.seq-run {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 8px 10px; border: 1px solid var(--border-hi); background: var(--bg);
+}
+.seq-run.on { border-color: var(--accent-ink); }
+.seq-run.bad { border-color: var(--danger); }
+.seq-run-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.seq-run-state { color: var(--text-dim); font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
+.seq-run.on .seq-run-state { color: var(--accent-ink); }
+.seq-run-name { color: var(--text); font-family: var(--sans); font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seq-run-pass { color: var(--text); font-size: 12px; }
+.seq-run-step { color: var(--text-dim); font-size: 12px; word-break: break-word; }
+.seq-run .bad, .seq-run.bad .seq-run-step { color: var(--danger); }
+
+/* the list */
+.seq-item {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 8px 10px; background: var(--bg); border: 1px solid var(--border);
+}
+.seq-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.seq-name { flex: 1; min-width: 0; color: var(--text); font-family: var(--sans); font-weight: 600; font-size: 14px; word-break: break-word; }
+.seq-meta { color: var(--text-dim); font-size: 11px; white-space: nowrap; }
+.seq-sub { color: var(--text-dim); font-size: 11px; word-break: break-word; }
+
+/* the editor: one block per step, two lines, so it fits a phone */
+.seq-step {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 6px 8px; border: 1px solid var(--border); background: var(--bg);
+}
+.seq-step-top { display: flex; align-items: center; gap: 8px; }
+.seq-n { color: var(--text-dim); font-size: 11px; min-width: 14px; }
+select.baud-sel.seq-kind { width: auto; padding: 3px 4px; font-size: 11px; }
+.seq-tools { margin-left: auto; display: inline-flex; gap: 10px; }
+.seq-tools .x { display: inline-flex; color: var(--text-dim); cursor: pointer; font-size: 14px; line-height: 1; }
+.seq-tools .x:hover { color: var(--accent-ink); }
+.seq-tools .x.off { opacity: 0.3; pointer-events: none; }
+.seq-in, .seq-num {
+  background: var(--surface); border: 1px solid var(--border-hi); color: var(--text);
+  font-family: var(--mono); font-size: 12px; padding: 5px 6px; min-width: 0;
+}
+.seq-in { width: 100%; }
+/* beats the drawer's full-width number inputs (.dsec input[type=number]) */
+input[type="number"].seq-num { width: 76px; flex: none; }
+.seq-in:focus, .seq-num:focus { outline: none; border-color: var(--accent-ink); }
+.seq-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--text); font-size: 12px; }
+.seq-line label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.seq-gap { flex: 1; }
+.unit { color: var(--text-dim); font-size: 11px; }
+.seq-err { color: var(--danger); font-size: 12px; }
+.seq-add .ctrl-btn { white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+.seq-within { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }

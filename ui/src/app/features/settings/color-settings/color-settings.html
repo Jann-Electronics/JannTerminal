@@ -1,0 +1,31 @@
+@let p = panel();
+<div class="hint">Color lines or matches in every tab (no tab is created).</div>
+@if (!p.hlForm()) { <button class="ctrl-btn hl-new" (click)="highlights.newRule(p)">+ NEW RULE</button> }
+<div class="hl-list">
+  @for (h of p.highlights(); track h.id) {
+    <div class="hl-rule" [class.off]="!h.on">
+      <input type="checkbox" [checked]="h.on" (change)="highlights.toggle(p, h)" title="On / off" />
+      <span class="hl-prev" [style]="highlights.ruleStyle(h)">{{ h.pattern }}</span>
+      <span class="hl-meta">{{ h.scope === 'line' ? 'line' : 'match' }}{{ h.regex ? ' · .*' : h.wholeWord ? ' · W' : '' }}{{ h.caseSensitive ? ' · Aa' : '' }}</span>
+      <span role="button" tabindex="0" class="ftab-edit" (click)="highlights.edit(p, h)" title="Edit"><svg class="icon"><use href="#ic-edit" /></svg></span>
+      <span role="button" tabindex="0" class="ftab-close" (click)="highlights.remove(p, h)" title="Delete"><svg class="icon"><use href="#ic-close" /></svg></span>
+    </div>
+  }
+</div>
+@if (p.hlForm(); as f) {
+  <div class="ftab-form hl-form">
+    <input type="text" [appAutofocus]="f" [(ngModel)]="f.pattern" placeholder="word / pattern" (keydown.enter)="highlights.saveForm(p)" />
+    <label title="Whole word"><input type="checkbox" [(ngModel)]="f.wholeWord" [disabled]="f.regex()" /> W</label>
+    <label title="Regular expression"><input type="checkbox" [(ngModel)]="f.regex" /> .*</label>
+    <label title="Case sensitive"><input type="checkbox" [(ngModel)]="f.caseSensitive" /> Aa</label>
+    <label title="Text color"><input type="checkbox" [(ngModel)]="f.useFg" /> TEXT <input type="color" [(ngModel)]="f.fg" [disabled]="!f.useFg()" /></label>
+    <label title="Background color"><input type="checkbox" [(ngModel)]="f.useBg" /> BG <input type="color" [(ngModel)]="f.bg" [disabled]="!f.useBg()" /></label>
+    <select class="baud-sel" [(ngModel)]="f.scope" title="What gets colored">
+      <option value="line">Whole line</option>
+      <option value="match">Only the match</option>
+    </select>
+    <span class="hl-prev" [style]="highlights.formStyle(f)">{{ f.pattern() || 'preview' }}</span>
+    <button class="ftab-ok" (click)="highlights.saveForm(p)">{{ f.id ? 'SAVE' : 'OK' }}</button>
+    <span role="button" tabindex="0" class="ftab-close" (click)="p.hlForm.set(null)" title="Cancel"><svg class="icon"><use href="#ic-close" /></svg></span>
+  </div>
+}

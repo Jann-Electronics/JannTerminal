@@ -1,0 +1,16 @@
+@let p = panel();
+@let history = p.cmdHistory();
+<span class="input-prefix">›</span>
+<input type="text" [(ngModel)]="p.cmd" [placeholder]="p.logFile() ? 'log file (read-only)' : p.flashing() ? 'flashing in progress…' : 'send command...'"
+  (keydown.enter)="conn.sendCmd(p)" (keydown.arrowup)="$event.preventDefault(); conn.historyUp(p)"
+  (keydown.arrowdown)="$event.preventDefault(); conn.historyDown(p)" [disabled]="!p.connected() || p.flashing()" />
+<button class="send-btn" [class.active]="p.quickOpen()" (click)="quick.toggleBar(p)" title="Quick commands"><svg class="icon"><use href="#ic-bookmark" /></svg></button>
+<button class="send-btn" [disabled]="!p.connected() || !history.length" (click)="p.showHistory.set(!p.showHistory())" title="History"><svg class="icon"><use href="#ic-history" /></svg></button>
+<button class="send-btn" (click)="conn.sendCmd(p)" [disabled]="!p.connected()">SEND</button>
+@if (p.showHistory() && history.length) {
+  <div class="history-dropdown">
+    @for (cmd of history; track $index) {
+      <div role="button" tabindex="0" class="history-item" (click)="conn.selectHistory(p, cmd)">{{ cmd }}</div>
+    }
+  </div>
+}

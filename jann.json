@@ -1,0 +1,9 @@
+{
+  "jann": 1,
+  "name": "jann-terminal",
+  "arch": "B",
+  "platforms": ["desktop"],
+  "web": null,
+  "modules": ["splash", "demo", "mcp"],
+  "identity": "jann"
+}

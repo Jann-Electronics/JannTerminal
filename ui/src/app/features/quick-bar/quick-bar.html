@@ -1,0 +1,47 @@
+@let p = panel();
+@if (p.quickOpen()) {
+  @let editing = p.quickEdit();
+  @let form = p.quickForm();
+  @let cmds = p.quickCmds();
+  <div class="quick-bar" [class.editing]="editing" (keydown.escape)="p.quickEdit.set(false)">
+    <div class="quick-chips">
+      @for (q of cmds; track q.id) {
+        <button class="quick-chip" [class.sel]="form?.id === q.id" [disabled]="!editing && (!p.connected() || p.flashing())"
+          (click)="quick.click(p, q)" (contextmenu)="$event.preventDefault(); quick.edit(p, q)"
+          (pointerdown)="quick.press(p, q, $event)" (pointerup)="quick.release()" (pointerleave)="quick.release()"
+          [title]="editing ? 'Edit: ' + q.cmd : 'Send: ' + q.cmd + '  (right click / hold: edit)'">
+          @if (editing) { <svg class="icon qa-ic"><use href="#ic-edit" /></svg> }
+          {{ q.label || q.cmd }}
+          @if (editing) {
+            <span role="button" tabindex="0" class="qa del" (click)="$event.stopPropagation(); quick.remove(p, q)" title="Delete">
+              <svg class="icon"><use href="#ic-close" /></svg>
+            </span>
+          }
+        </button>
+      }
+      @if (!cmds.length && !form) { <span class="quick-empty">No quick commands yet →</span> }
+    </div>
+    <span class="quick-tools">
+      @if (cmds.length) {
+        <button class="ftab-add quick-edit-btn" [class.active]="editing" (click)="quick.toggleEdit(p)"
+          [title]="editing ? 'Done editing' : 'Edit quick commands'">
+          <svg class="icon"><use [attr.href]="editing ? '#ic-check' : '#ic-edit'" /></svg>
+        </button>
+      }
+      <button class="ftab-add" [class.active]="form && !form.id" (click)="quick.newCmd(p)"
+        title="New quick command (takes the text in the input, if any)">+</button>
+    </span>
+  </div>
+  @if (form; as qf) {
+    <div class="ftab-form quick-form" (keydown.escape)="p.quickForm.set(null)">
+      <span class="ftab-form-label" [title]="qf.id ? 'Edit quick command' : 'New quick command'">
+        <svg class="icon"><use [attr.href]="qf.id ? '#ic-edit' : '#ic-bookmark'" /></svg>
+      </span>
+      <input type="text" class="qf-label" [(ngModel)]="qf.label" placeholder="name (optional)" (keydown.enter)="quick.save(p)" />
+      <!-- a new form object (new / another command) focuses the command again -->
+      <input type="text" class="qf-cmd" [appAutofocus]="qf" [(ngModel)]="qf.cmd" placeholder="command to send" (keydown.enter)="quick.save(p)" />
+      <button class="ftab-ok" (click)="quick.save(p)">{{ qf.id ? 'SAVE' : 'OK' }}</button>
+      <span role="button" tabindex="0" class="ftab-close" (click)="p.quickForm.set(null)" title="Cancel"><svg class="icon"><use href="#ic-close" /></svg></span>
+    </div>
+  }
+}

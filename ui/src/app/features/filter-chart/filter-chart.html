@@ -1,0 +1,175 @@
+@let p = panel();
+@let f = filter();
+@let ch = f.chart;
+@let series = ch.seriesNames();
+@let hidden = ch.hidden();
+<div class="chart-toolbar">
+  <div class="tb-group">
+    <button class="ctrl-btn" [class.active]="ch.paused()" (click)="charts.togglePause(p, f)"
+      [title]="ch.paused() ? 'Paused — click to resume (catches up from the console buffer)' : 'Pause the chart (data keeps being recorded)'">
+      <svg class="icon"><use [attr.href]="ch.paused() ? '#ic-play' : '#ic-pause'" /></svg>
+    </button>
+    <button class="ctrl-btn chart-expand-btn" [class.active]="p.chartExpanded()" (click)="charts.toggleExpand(p)"
+      [title]="p.chartExpanded() ? 'Show console' : 'Expand chart (hide console)'">
+      <svg class="icon"><use [attr.href]="p.chartExpanded() ? '#ic-collapse' : '#ic-expand'" /></svg>
+    </button>
+  </div>
+  <div class="tb-group">
+    <button class="ctrl-btn y-toggle nowrap" [class.active]="!ch.autoScale()" (click)="filters.setAutoScale(p, f, !ch.autoScale())"
+      [title]="ch.autoScale() ? 'Y axis: automatic — click for a manual range' : 'Y axis: manual range — click for automatic'">
+      <span class="y-lbl">Y</span> {{ ch.autoScale() ? 'AUTO' : 'MANUAL' }}
+    </button>
+  </div>
+  <label class="tb-group tb-field" title="Number of points visible in the chart">
+    <span class="chart-tb-label">PTS</span>
+    <input type="number" min="10" max="5000" step="10" [(ngModel)]="ch.maxPoints" (change)="filters.setMaxPoints(p, f, ch.maxPoints())"
+      title="Number of visible points (chart window)" />
+  </label>
+  @if (!ch.autoScale()) {
+    <span class="chart-tb-label">Y</span>
+    <input type="number" step="any" [(ngModel)]="ch.yMin" placeholder="min" (change)="filters.setRange(p, f)" />
+    <input type="number" step="any" [(ngModel)]="ch.yMax" placeholder="max" (change)="filters.setRange(p, f)" />
+  }
+  @if (series.length) {
+    <div class="tb-group tb-right">
+      @if (!ch.paused()) {
+        <span class="chart-rate" title="Sampling rate — points per second arriving to the chart">{{ ch.sampleHz() | fmtSampleRate }}</span>
+      }
+      <button class="ctrl-btn" (click)="charts.toggleTrigPanel(f)" title="Trigger: capture when a series crosses a level (rising / falling edge)"
+        [class.active]="ch.trig.open() || ch.trig.state() !== 'off'" [class.rec-btn]="armed()" [class.recording]="armed()">TRIG</button>
+      <div class="pop-wrap">
+        <button class="ctrl-btn nowrap" [class.open]="p.exportOpen()" [class.rec-btn]="rec()" [class.recording]="rec()"
+          (click)="p.exportOpen.set(!p.exportOpen())"
+          [title]="rec() ? 'Recording CSV to ' + rec()!.path : 'Export: PNG image, CSV snapshot, CSV recording'">
+          @if (rec()) { <svg class="icon"><use href="#ic-record" /></svg> REC ▾ } @else { EXPORT ▾ }
+        </button>
+        @if (p.exportOpen()) {
+          <div class="pop export-pop" appAnchoredPop (click)="$event.stopPropagation()">
+            <button class="ctrl-btn" (click)="p.exportOpen.set(false); charts.exportPng(p, f)">PNG IMAGE</button>
+            <button class="ctrl-btn" (click)="p.exportOpen.set(false); charts.exportCsv(p, f)" title="Every matching line still in the console buffer">CSV SNAPSHOT</button>
+            <button class="ctrl-btn rec-btn" [class.recording]="rec()" (click)="p.exportOpen.set(false); charts.toggleCsvRec(p, f)"
+              title="Record this filter's values to a CSV continuously (until stopped)">
+              @if (rec()) { STOP CSV RECORDING } @else { <svg class="icon"><use href="#ic-record" /></svg> RECORD CSV }
+            </button>
+          </div>
+        }
+      </div>
+      <!-- small windows: series on/off as a list (replaces the legend chips) -->
+      <div class="pop-wrap series-wrap">
+        <button class="ctrl-btn nowrap" [class.open]="p.seriesOpen()" (click)="p.seriesOpen.set(!p.seriesOpen())"
+          title="Show / hide series">SERIES ▾</button>
+        @if (p.seriesOpen()) {
+          <div class="pop series-pop" appAnchoredPop (click)="$event.stopPropagation()">
+            @for (name of series; track name; let si = $index) {
+              <label class="series-item">
+                <input type="checkbox" [checked]="!hidden[name]" (change)="filters.toggleSeries(p, f, name)" />
+                <span class="chip-dot" [style.background]="color(si)"></span>
+                <span class="name">{{ name }}</span>
+              </label>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+@if (series.length) {
+  <div class="chart-legend chart-series-toggles">
+    @for (name of series; track name; let si = $index) {
+      <span class="chart-series-chip" [class.off]="hidden[name]" (click)="filters.toggleSeries(p, f, name)" [title]="(hidden[name] ? 'Show ' : 'Hide ') + name">
+        <span class="chip-dot" [style.background]="color(si)"></span>
+        {{ name }}
+      </span>
+    }
+  </div>
+}
+@if (ch.trig.open() && series.length) {
+  @let tr = ch.trig;
+  <div class="trig-row">
+    <select class="baud-sel" [(ngModel)]="tr.series" (ngModelChange)="charts.redraw(ch)" title="Series">
+      @for (name of series; track name) { <option [ngValue]="name">{{ name }}</option> }
+    </select>
+    <select class="baud-sel" [(ngModel)]="tr.edge" title="Edge">
+      <option value="rising">↑ rising</option>
+      <option value="falling">↓ falling</option>
+      <option value="both">↕ both</option>
+    </select>
+    <label title="Trigger level">LEVEL <input type="number" step="any" [(ngModel)]="tr.level" (ngModelChange)="charts.redraw(ch)" /></label>
+    <label title="Part of the window kept before the trigger point">PRE <input type="number" min="0" max="95" [(ngModel)]="tr.pre" /> %</label>
+    <button class="ctrl-btn" [class.active]="armed()" (click)="charts.armTrigger(p, f)">{{ armed() ? 'DISARM' : 'ARM' }}</button>
+    <span class="trig-state" [class]="'trig-state ' + tr.state()">{{ charts.trigLabel(ch) }}</span>
+  </div>
+}
+<div class="chart-body">
+  <div class="chart-wrap" #plot></div>
+  @if (!series.length) {
+    <div class="chart-empty">
+      <div class="chart-empty-icon"><svg class="icon"><use href="#ic-chart" /></svg></div>
+      <div class="chart-empty-title">No plottable data</div>
+      <div class="chart-empty-hint">
+        This filter's lines have no <code>key:value</code> pairs to chart.<br />
+        Lines must contain numbers like <code>temp:25.4</code> or <code>rssi=-72</code>.
+      </div>
+    </div>
+  }
+</div>
+@if (series.length) {
+  @let marks = ch.marks();
+  <div class="chart-measure">
+    @if (!marks.a) {
+      <span class="hint">Click the chart to place cursor A, then B to measure Δt / Δ</span>
+    } @else if (!marks.b) {
+      <span class="hint">A set — click a second point for B</span>
+      <span class="x" (click)="charts.clearMarks(ch)" title="Clear (Esc)"><svg class="icon"><use href="#ic-close" /></svg></span>
+    } @else {
+      @if (delta(); as d) {
+        <span class="dt">Δt {{ d.dt | fmtDt }}</span>
+        <span class="dn">({{ d.dn }} pts)</span>
+      }
+      <span class="ms-right">
+        <span class="seg ms-seg">
+          <button class="ctrl-btn" [class.active]="!ch.abView()" (click)="ch.abView.set(false)" title="Table: statistics of the window">STATS</button>
+          <button class="ctrl-btn" [class.active]="ch.abView()" (click)="ch.abView.set(true)" title="Table: values, change and slope between A and B">A–B</button>
+        </span>
+        <span class="x" (click)="charts.clearMarks(ch)" title="Clear (Esc)"><svg class="icon"><use href="#ic-close" /></svg></span>
+      </span>
+    }
+  </div>
+}
+@if (ch.abView() && delta(); as d) {
+  <div class="chart-stats">
+    <div class="st-row st-head">
+      <span></span><span>A</span><span>B</span><span>Δ</span>
+      <span title="Least-squares slope between A and B, per second">slope /s</span>
+      <span title="Fit quality: 1 = perfectly linear">R²</span>
+    </div>
+    @for (r of d.rows; track r.name) {
+      <div class="st-row" [class.hidden]="hidden[r.name]">
+        <span class="st-name" [style.color]="color(series.indexOf(r.name))" [title]="r.name">{{ r.name }}</span>
+        <span>{{ r.a | fmtNum }}</span>
+        <span>{{ r.b | fmtNum }}</span>
+        <span>{{ r.d | fmtNum }}</span>
+        @if (r.fit; as fit) {
+          <span [title]="'Least-squares fit over ' + fit.n + ' points'">{{ fit.slope | fmtNum }}</span>
+          <span>{{ fit.r2.toFixed(3) }}</span>
+        } @else {
+          <span>—</span><span>—</span>
+        }
+      </div>
+    }
+  </div>
+} @else if (ch.stats().length) {
+  <div class="chart-stats">
+    <div class="st-row st-head"><span></span><span>last</span><span>min</span><span>max</span><span>avg</span><span>σ</span></div>
+    @for (st of ch.stats(); track st.name) {
+      <div class="st-row" [class.hidden]="hidden[st.name]">
+        <span class="st-name" [style.color]="st.color" [title]="st.name + ' (' + st.n + ' points)'">{{ st.name }}</span>
+        <span>{{ st.last | fmtNum }}</span>
+        <span>{{ st.min | fmtNum }}</span>
+        <span>{{ st.max | fmtNum }}</span>
+        <span>{{ st.avg | fmtNum }}</span>
+        <span>{{ st.sd | fmtNum }}</span>
+      </div>
+    }
+  </div>
+}

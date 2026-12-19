@@ -1,0 +1,23 @@
+.drawer-backdrop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .drawer-nav {
+    display: none !important;
+  }
+  .drawer-backdrop {
+    display: block !important;
+    position: absolute;
+    inset: 0 0 61px 0;
+    z-index: 59;
+    background: transparent;
+  }
+}
+
+.drawer-nav {
+  flex: 1; display: flex; flex-wrap: wrap; gap: 4px;
+}
+
+/* host display and former inline styles (after the rules above, so they win) */
+:host { display: contents; }

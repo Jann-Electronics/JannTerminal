@@ -1,0 +1,97 @@
+@let p = panel();
+@let cfg = p.serialCfg();
+@let busy = p.connected();
+@let lines = p.lines();
+@let link = p.link();
+<div class="row">
+  <span>CHIP</span>
+  <select class="baud-sel" [ngModel]="p.chip()" (ngModelChange)="chips.setChip(p, $event)"
+    title="ESP32 (auto): any Espressif board, with flashing, crash decoding and boot counting (the exact chip is detected when flashing). Generic serial: only the monitor">
+    @for (c of chips.list(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+  </select>
+</div>
+<div class="row">
+  <span>LINE END</span>
+  <select class="baud-sel" [ngModel]="p.lineEnding()" (ngModelChange)="serial.setLineEnding(p, $event)" title="Appended to every command you send">
+    @for (le of lineEnds; track le.label) { <option [ngValue]="le.value">{{ le.label }}</option> }
+  </select>
+</div>
+<div class="row">
+  <span>BAUD</span>
+  <input type="number" list="baud-list" min="50" max="10000000" [ngModel]="p.baud()" [disabled]="busy"
+    (change)="serial.setBaud(p, $any($event.target).valueAsNumber)" />
+  <datalist id="baud-list">@for (b of bauds; track b) { <option [value]="b"></option> }</datalist>
+</div>
+<div class="row">
+  <span></span>
+  <button class="ctrl-btn" [class.active]="p.autobauding()" [disabled]="!busy || p.autobauding() || link?.autobaud === false" (click)="serial.autobaud(p)"
+    title="Tries the usual speeds on the open port (the board is not reset) and keeps the one that reads as text. The board must be printing meanwhile.">
+    {{ p.autobauding() ? 'LISTENING…' : 'FIND THE SPEED' }}
+  </button>
+</div>
+<div class="row">
+  <span>DATA BITS</span>
+  <select class="baud-sel" [ngModel]="cfg.bytesize" [disabled]="busy" (ngModelChange)="setCfg('bytesize', $event)">
+    @for (b of dataBits; track b) { <option [ngValue]="b">{{ b }}</option> }
+  </select>
+</div>
+<div class="row">
+  <span>PARITY</span>
+  <select class="baud-sel" [ngModel]="cfg.parity" [disabled]="busy" (ngModelChange)="setCfg('parity', $event)">
+    <option value="N">None</option><option value="E">Even</option><option value="O">Odd</option><option value="M">Mark</option><option value="S">Space</option>
+  </select>
+</div>
+<div class="row">
+  <span>STOP BITS</span>
+  <select class="baud-sel" [ngModel]="cfg.stopbits" [disabled]="busy" (ngModelChange)="setCfg('stopbits', $event)">
+    <option [ngValue]="1">1</option><option [ngValue]="1.5">1.5</option><option [ngValue]="2">2</option>
+  </select>
+</div>
+<div class="row">
+  <span>FLOW</span>
+  <select class="baud-sel" [ngModel]="cfg.flow" [disabled]="busy" (ngModelChange)="setCfg('flow', $event)">
+    <option value="none">None</option><option value="rtscts">RTS/CTS (hardware)</option>
+    <option value="xonxoff">XON/XOFF (software)</option><option value="dsrdtr">DSR/DTR</option>
+  </select>
+</div>
+@if (busy) { <div class="hint">Disconnect to change baud / frame / flow.</div> }
+<div class="sep"></div>
+<div class="row">
+  <span>CONNECTION</span>
+  <select class="baud-sel" [ngModel]="p.linkChoice()" (ngModelChange)="serial.setLink(p, $event)" [title]="linkTip">
+    <option value="auto">Auto{{ link?.auto ? ': ' + link?.name : '' }}</option>
+    @for (l of chips.links(); track l.id) { <option [ngValue]="l.id">{{ l.name }}</option> }
+  </select>
+</div>
+@if (link?.secondary) {
+  <div class="hint">Not the first USB interface of this device: no RESET / BOOT here (the firmware's terminal is on the first one).</div>
+}
+<div class="row">
+  <span>BOARD</span>
+  <div class="btns">
+    <button class="ctrl-btn" [disabled]="!busy || !link?.reset" (click)="serial.resetBoard(p, 'run')" [title]="resetTip()">RESET</button>
+    <button class="ctrl-btn" [disabled]="!busy || !link?.boot" (click)="serial.resetBoard(p, 'boot')" [title]="bootTip()">BOOT</button>
+  </div>
+</div>
+<div class="row">
+  <span>LINES</span>
+  <div class="btns">
+    <span class="lines-state" [title]="'DTR / RTS as set now (lit = active)'">
+      DTR<b [class.on]="lines?.dtr">{{ lines?.dtr ? '●' : '○' }}</b> RTS<b [class.on]="lines?.rts">{{ lines?.rts ? '●' : '○' }}</b>
+    </span>
+    <button class="ctrl-btn" [class.active]="manual()" (click)="manual.set(!manual())"
+      title="Set DTR and RTS by hand. The profile already sets them on connecting and after RESET / BOOT.">MANUAL</button>
+  </div>
+</div>
+@if (manual()) {
+  <div class="row">
+    <span></span>
+    <div class="btns">
+      <button class="ctrl-btn" [class.active]="lines?.dtr" [disabled]="!lines" (click)="serial.setLine(p, 'dtr')">DTR</button>
+      <button class="ctrl-btn" [class.active]="lines?.rts" [disabled]="!lines" (click)="serial.setLine(p, 'rts')">RTS</button>
+    </div>
+  </div>
+  @if (lines && link) {
+    <div class="hint">{{ effect() }} Reconnecting, RESET or BOOT put them back at rest.</div>
+  }
+}

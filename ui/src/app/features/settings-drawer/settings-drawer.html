@@ -1,0 +1,28 @@
+@let p = panel();
+@if (p.drawer(); as section) {
+  <div class="drawer-backdrop" (click)="p.setDrawer(null)"></div>
+  <div class="drawer" (keydown.escape)="p.setDrawer(null)">
+    <div class="drawer-head">
+      <button class="drawer-back" (click)="panelUi.backToMenu(p)" title="Back to the menu"><svg class="icon"><use href="#ic-back" /></svg></button>
+      <span class="drawer-title">{{ panelUi.drawerName(p) }}</span>
+      <div class="drawer-nav">
+        @for (sec of panelUi.drawerSections(p); track sec.key) {
+          <button class="ctrl-btn" [class.active]="section === sec.key" (click)="panelUi.openDrawer(p, sec.key)">{{ sec.label }}</button>
+        }
+      </div>
+      <span role="button" tabindex="0" class="ftab-close" (click)="p.setDrawer(null)" title="Close (Esc)"><svg class="icon"><use href="#ic-close" /></svg></span>
+    </div>
+    <div class="drawer-body dsec">
+      @switch (section) {
+        @case ('serial') { <app-serial-settings [panel]="p" /> }
+        @case ('log') { <app-log-settings [panel]="p" /> }
+        @case ('seq') { <app-seq-settings [panel]="p" /> }
+        @case ('alerts') { <app-alert-settings [panel]="p" /> }
+        @case ('hl') { <app-color-settings [panel]="p" /> }
+        @case ('elf') { <app-elf-settings [panel]="p" /> }
+        @case ('filter') { <app-filter-sheet [panel]="p" /> }
+        @case ('profile') { <app-preset-settings [panel]="p" /> }
+      }
+    </div>
+  </div>
+}

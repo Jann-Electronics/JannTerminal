@@ -1,0 +1,15 @@
+@let p = panel();
+@let elf = p.elf();
+<div class="hint">The firmware .elf decodes crash backtraces into function, file and line.</div>
+<div class="row"><span>FILE</span><span>{{ elf ? elf.name : 'none' }}</span></div>
+@if (elf) {
+  <div class="row"><span>STATUS</span><span [class.reclabel]="elf.status === 'error'">{{ elf.status }}{{ elf.error ? ': ' + elf.error : '' }}</span></div>
+}
+<div role="button" tabindex="0" class="drop-zone elf-drop" [class.drag-over]="p.elfDrag()" [class.has-file]="elf?.status === 'ready'"
+  (click)="pick()" (dragenter)="dragOver($event)" (dragover)="dragOver($event)"
+  (dragleave)="p.elfDrag.set(false)" (drop)="drop($event)">
+  {{ elf ? 'drop another .elf here, or click to change' : 'drop the .elf here, or click to choose' }}
+</div>
+<input #fileInput type="file" accept=".elf" hidden (change)="onFile($event)" />
+<div class="hint">You can also drop an .elf anywhere on the console.</div>
+@if (elf) { <div class="btns"><button class="ctrl-btn danger" (click)="crash.clear(p)">REMOVE</button></div> }

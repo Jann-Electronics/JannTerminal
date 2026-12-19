@@ -1,0 +1,83 @@
+@if (access.isOpen()) {
+  @let st = access.status();
+  @let d = access.data();
+  @let on = !!st?.required;
+  <div class="app-drawer-backdrop" (click)="access.close()"></div>
+  <div class="drawer app-drawer" (keydown.escape)="access.close()">
+    <div class="drawer-head">
+      <button class="drawer-back" (click)="access.back()" title="Back to the menu"><svg class="icon"><use href="#ic-back" /></svg></button>
+      <span class="drawer-title app-title"><svg class="icon"><use [attr.href]="on ? '#ic-lock' : '#ic-unlock'" /></svg> Access</span>
+      <span role="button" tabindex="0" class="ftab-close" (click)="access.close()" title="Close (Esc)"><svg class="icon"><use href="#ic-close" /></svg></span>
+    </div>
+    <div class="drawer-body dsec">
+      <div class="sec">PROTECTION</div>
+      <div class="acc-state" [class.on]="on">
+        <svg class="icon"><use [attr.href]="on ? '#ic-lock' : '#ic-unlock'" /></svg>
+        {{ on ? 'PIN on' : 'Off' }}
+      </div>
+      <div class="hint">
+        {{ on
+          ? 'Other devices on the network sign in once with the PIN. This computer never asks for it.'
+          : 'Anyone on this network can open the app, send commands and flash the boards. With a PIN, other devices sign in once; this computer never asks for it.' }}
+      </div>
+      <input type="password" class="sheet-input" autocomplete="new-password" [placeholder]="on ? 'new PIN' : 'PIN (4 to 32 characters)'"
+        [ngModel]="access.newPin()" (ngModelChange)="access.newPin.set($event); access.pinError.set('')" (keydown.enter)="access.setPin()" />
+      @if (access.pinError(); as err) { <div class="acc-err">{{ err }}</div> }
+      <div class="btns">
+        <button class="ctrl-btn active" [disabled]="!access.newPin().trim()" (click)="access.setPin()">{{ on ? 'CHANGE PIN' : 'SET PIN' }}</button>
+        @if (on) { <button class="ctrl-btn danger" (click)="access.removePin()">REMOVE PIN</button> }
+      </div>
+
+      <div class="sep"></div>
+      <div class="sec">THIS DEVICE</div>
+      @if (st?.local) {
+        <div class="hint">This computer: it runs the app, so it never needs the PIN.</div>
+      } @else if (st?.session) {
+        <div class="row"><span class="hint">Signed in with the PIN.</span><button class="ctrl-btn" (click)="access.signOut()">SIGN OUT</button></div>
+      } @else {
+        <div class="hint">On the network, without a PIN to enter.</div>
+      }
+
+      <div class="sep"></div>
+      @if (d) {
+        <div class="sec">CONNECTED NOW · {{ d.devices.length }}</div>
+        @for (dev of d.devices; track dev.id) {
+          <div class="acc-dev" [class.me]="dev.id === access.myId()">
+            <div class="acc-top">
+              <span class="acc-name">{{ dev.local ? 'This computer' : dev.label }}</span>
+              @if (dev.id === access.myId()) { <span class="acc-tag">THIS PAGE</span> }
+              <span class="acc-kind">{{ kinds[dev.kind] }}</span>
+            </div>
+            <div class="acc-sub">
+              {{ dev.local ? dev.label : dev.ip }}
+              · {{ dev.page ? 'since ' + time(dev.since) : 'last request ' + age(d.now - dev.last) }}
+              @if (dev.watching) { · watching {{ dev.watching }} }
+            </div>
+          </div>
+        } @empty {
+          <div class="hint">Nobody else.</div>
+        }
+        @if (on) {
+          <div class="sep"></div>
+          <div class="sec">SIGNED IN · {{ d.sessions.length }}</div>
+          <div class="hint">Devices that entered the PIN. They stay signed in until you sign them out or change the PIN.</div>
+          @for (s of d.sessions; track s.id) {
+            <div class="acc-dev">
+              <div class="acc-top">
+                <span class="acc-name">{{ s.device }}</span>
+                @if (connected(s.id)) { <span class="acc-tag live">CONNECTED</span> }
+              </div>
+              <div class="acc-sub">{{ s.ip }} · since {{ date(s.created) }}</div>
+              <div class="btns"><button class="ctrl-btn danger" (click)="access.forget(s)">SIGN OUT</button></div>
+            </div>
+          }
+          @if (d.sessions.length) {
+            <button class="ctrl-btn" (click)="access.forgetOthers()">SIGN OUT EVERY OTHER DEVICE</button>
+          }
+        }
+      } @else {
+        <div class="hint">Reading…</div>
+      }
+    </div>
+  </div>
+}

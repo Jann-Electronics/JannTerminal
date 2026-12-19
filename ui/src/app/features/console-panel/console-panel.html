@@ -1,0 +1,20 @@
+@let p = panel();
+@if (p.panelDrag()) {
+  <div class="drop-elf-hint"><svg class="icon"><use href="#ic-chip" /></svg>
+    {{ chips.can(p, 'elf') ? 'Drop an .elf to decode crashes, or a .log to open it' : 'Drop a .log to open it' }}</div>
+}
+<app-panel-header [panel]="p" />
+<div class="panel-main">
+  <div class="panel-body">
+    <app-filter-tabs [panel]="p" />
+    <app-console-area [panel]="p" />
+    <app-quick-bar [panel]="p" />
+    <app-command-input [panel]="p" />
+  </div>
+  @if (p.showFlash()) {
+    <app-flash-panel [panel]="p" />
+  }
+</div>
+<app-status-bar [panel]="p" />
+<app-side-menu [panel]="p" />
+<app-settings-drawer [panel]="p" />

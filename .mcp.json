@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "jann": {
+      "command": "cargo",
+      "args": ["run", "--quiet", "--manifest-path", "desktop/Cargo.toml", "--", "--mcp"],
+      "env": {
+        "JANN_URL": "http://127.0.0.1:8081"
+      }
+    }
+  }
+}

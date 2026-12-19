@@ -1,0 +1,76 @@
+@let host = shell.host();
+@let copied = shell.copied();
+@let frame = win.custom();
+<header [class.titlebar]="frame" (mousedown)="win.barDown($event)">
+  <div class="logo">JANN <span>▸</span> TERMINAL</div>
+  @if (host.nameAddr || host.ipAddr) {
+    <div class="host-badges">
+      @if (host.nameAddr) {
+        <button class="host-chip" [class.copied]="copied === 'name'" [title]="'Copy ' + host.nameAddr" (click)="shell.copyAddr('name')">
+          {{ copied === 'name' ? '✓ Copied' : host.nameAddr }}
+        </button>
+      }
+      @if (host.ipAddr) {
+        <button class="host-chip" [class.copied]="copied === 'ip'" [title]="'Copy ' + host.ipAddr" (click)="shell.copyAddr('ip')">
+          {{ copied === 'ip' ? '✓ Copied' : host.ipAddr }}
+        </button>
+      }
+    </div>
+  }
+  @if (frame && count()) {
+    <div class="title-mid">
+      <button class="title-center" [class.active]="ui.appDrawer() === 'workspace'" (click)="workspaces.toggle()"
+        [title]="count() + ' consoles, ' + connected() + ' connected · Workspaces'">
+        <svg class="icon"><use href="#ic-layers" /></svg>
+        <span class="tc-long">{{ count() }} {{ count() === 1 ? 'console' : 'consoles' }} · {{ connected() }} connected</span>
+        <span class="tc-short">{{ connected() }}/{{ count() }}</span>
+      </button>
+    </div>
+  } @else {
+    <div class="spacer"></div>
+  }
+  <!-- Large window: "+" always here, in side by side and in one console at a time. Small window: in the tabs -->
+  @if (!ui.isMobile() && count() < maxConsoles) {
+    <button class="ctrl-btn" [class.active]="presets.menu()" (click)="addClick($event)" title="Add a console">
+      <svg class="icon"><use href="#ic-plus" /></svg>
+    </button>
+  }
+  <button class="ctrl-btn" [class.active]="broadcast.open()" (click)="broadcast.toggle()"
+    title="Broadcast: send a command to several consoles at once"><svg class="icon"><use href="#ic-broadcast" /></svg></button>
+  @if (!frame) {
+    <!-- desktop window: the summary in the middle of the title bar opens them -->
+    <button class="ctrl-btn" [class.active]="ui.appDrawer() === 'workspace'" (click)="workspaces.toggle()"
+      title="Workspaces: save / load every console (names, setup, boards)"><svg class="icon"><use href="#ic-layers" /></svg></button>
+  }
+  <button class="ctrl-btn" [class.active]="ui.appDrawer() === 'bench'" (click)="bench.toggle()"
+    title="Bench: every board's uptime, resets, crashes and last line"><svg class="icon"><use href="#ic-bench" /></svg></button>
+  @let pinOn = !!access.status()?.required;
+  <button class="ctrl-btn" [class.active]="ui.appDrawer() === 'access'" (click)="access.toggle()"
+    [title]="'Access: devices connected and the PIN (' + (pinOn ? 'PIN on' : 'no PIN') + ')'">
+    <svg class="icon"><use [attr.href]="pinOn ? '#ic-lock' : '#ic-unlock'" /></svg>
+  </button>
+  @if (appData.available) {
+    <!-- desktop window only (small windows: side menu › App data) -->
+    <button class="ctrl-btn" [class.active]="ui.appDrawer() === 'data'" (click)="toggleAppData()"
+      title="App data: where the app keeps its settings on this PC"><svg class="icon"><use href="#ic-folder" /></svg></button>
+  }
+  @if (mcp.available) {
+    <!-- desktop window only (small windows: side menu › MCP) -->
+    <button class="ctrl-btn" [class.active]="ui.appDrawer() === 'mcp'" (click)="toggleMcp()"
+      title="MCP: let AI agents (Claude, Copilot, Cursor…) use the consoles"><svg class="icon"><use href="#ic-mcp" /></svg></button>
+  }
+  <button class="ctrl-btn theme-toggle" (click)="shell.toggleTheme()"
+    [title]="ui.theme() === 'light' ? 'Switch to dark theme' : 'Switch to light theme'">
+    <svg class="icon ic-theme-dark"><use href="#ic-moon" /></svg>
+    <svg class="icon ic-theme-light"><use href="#ic-sun" /></svg>
+  </button>
+  <div class="layout-btns">
+    @if (count() > 1) {
+      <button class="ctrl-btn" [class.active]="ui.viewMode() === 'single'" (click)="layout.setViewMode('single')" title="One console at a time (tabs switch)">▣</button>
+      <button class="ctrl-btn" [class.active]="ui.viewMode() === 'grid'" (click)="layout.setViewMode('grid')" title="All consoles side by side">▦</button>
+    }
+  </div>
+  @if (frame) {
+    <app-window-controls />
+  }
+</header>

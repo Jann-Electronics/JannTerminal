@@ -1,0 +1,4 @@
+# Line endings normalized in the repository; shell scripts and gradlew always with LF
+* text=auto
+*.sh text eol=lf
+android/gradlew text eol=lf

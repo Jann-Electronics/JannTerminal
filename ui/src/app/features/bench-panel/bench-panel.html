@@ -1,0 +1,66 @@
+@if (bench.isOpen()) {
+  @let d = bench.data();
+  @let now = bench.now();
+  <div class="app-drawer-backdrop" (click)="bench.close()"></div>
+  <div class="drawer app-drawer" (keydown.escape)="bench.close()">
+    <div class="drawer-head">
+      <button class="drawer-back" (click)="bench.back()" title="Back to the menu"><svg class="icon"><use href="#ic-back" /></svg></button>
+      <span class="drawer-title app-title"><svg class="icon"><use href="#ic-bench" /></svg> Bench</span>
+      <span role="button" tabindex="0" class="ftab-close" (click)="bench.close()" title="Close (Esc)"><svg class="icon"><use href="#ic-close" /></svg></span>
+    </div>
+    <div class="drawer-body dsec">
+      <div class="hint">Every board since it was connected: uptime, resets by reason, crashes and the last line. The same numbers for every viewer.</div>
+      @if (d) {
+        @let t = totals();
+        <div class="bench-totals">
+          <span><b>{{ t.connected }}</b>/{{ t.boards }} connected</span>
+          <span [class.warn]="t.boots"><b>{{ t.boots }}</b> boot{{ t.boots === 1 ? '' : 's' }}</span>
+          <span [class.danger]="t.crashes"><b>{{ t.crashes }}</b> crash{{ t.crashes === 1 ? '' : 'es' }}</span>
+          @if (t.brownouts) { <span class="warn"><b>{{ t.brownouts }}</b> brownout{{ t.brownouts === 1 ? '' : 's' }}</span> }
+        </div>
+        @for (b of d.boards; track b.slot) {
+          <div class="bench-card" [class.off]="!b.connected">
+            <button class="bench-top" (click)="bench.show(b)" [title]="'Show ' + b.name">
+              <span class="sb-dot" [class.on]="b.connected" [class.recon]="b.reconnecting"></span>
+              <span class="bench-name">{{ b.name }}</span>
+              <span class="bench-port">{{ b.port || 'no board' }}</span>
+              <span class="chev">›</span>
+            </button>
+            @if (b.stats; as st) {
+              <div class="bench-up">
+                @if (b.connected) {
+                  UP <b>{{ duration(now - (st.last_boot || st.since)) }}</b>
+                  <span>{{ st.last_boot ? 'since the last boot' : 'since connected' }}</span>
+                } @else {
+                  <span>{{ b.reconnecting ? 'reconnecting…' : 'disconnected' }}</span>
+                }
+              </div>
+              <div class="bench-nums">
+                <div class="bn" [class.warn]="st.boots"><span class="v">{{ st.boots }}</span><span class="k">BOOTS</span></div>
+                <div class="bn" [class.danger]="st.crashes"><span class="v">{{ st.crashes }}</span><span class="k">CRASHES</span></div>
+                <div class="bn" [class.warn]="st.brownouts" title="The power dipped: the brownout detector fired">
+                  <span class="v">{{ st.brownouts }}</span><span class="k">BROWNOUT</span>
+                </div>
+                <div class="bn" [class.warn]="st.reconnects" title="The board dropped and came back by itself">
+                  <span class="v">{{ st.reconnects }}</span><span class="k">RECONN.</span>
+                </div>
+              </div>
+              @if (st.boots) { <div class="bench-reasons" title="Resets by reason">{{ reasons(st.reasons) }}</div> }
+              @if (st.last_line; as l) {
+                <div class="bench-last" [title]="l.text"><span class="age">{{ age(now - l.t) }}</span>{{ l.text }}</div>
+              } @else {
+                <div class="bench-last"><span class="age">no lines yet</span></div>
+              }
+            }
+          </div>
+        }
+        <div class="btns bench-btns">
+          <button class="ctrl-btn" (click)="bench.exportReport()">EXPORT REPORT…</button>
+          <button class="ctrl-btn" (click)="bench.reset()">RESET COUNTERS</button>
+        </div>
+      } @else {
+        <div class="hint">Reading…</div>
+      }
+    </div>
+  </div>
+}

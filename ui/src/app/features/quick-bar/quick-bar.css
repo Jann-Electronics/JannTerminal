@@ -1,0 +1,43 @@
+@media (pointer: coarse) {
+  .qa {
+    min-width: 28px; min-height: 28px; justify-content: center;
+  }
+}
+
+.quick-bar.editing .quick-chip.sel {
+  border-style: solid; border-color: var(--accent-ink); color: var(--accent-ink);
+}
+.quick-chip .qa-ic {
+  width: 12px; height: 12px; opacity: 0.7; flex: none;
+}
+.quick-chip .qa {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 3px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.quick-chip .qa.del:hover {
+  color: var(--danger);
+}
+.quick-empty {
+  font-family: var(--mono); font-size: 12px; color: var(--text-dim); white-space: nowrap;
+}
+.quick-form {
+  border-top: 1px solid var(--border);
+}
+.quick-form input.qf-label {
+  flex: 0 1 140px; min-width: 80px;
+}
+.quick-form input.qf-cmd {
+  flex: 1; min-width: 120px;
+}
+.quick-chips {
+  flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+}
+.quick-tools {
+  display: inline-flex; gap: 6px; margin-left: auto; flex: none;
+}
+
+/* host display and former inline styles (after the rules above, so they win) */
+:host { display: contents; }

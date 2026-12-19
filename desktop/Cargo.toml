@@ -1,0 +1,66 @@
+[package]
+name = "jann-terminal"
+# The app version is the one in ../package.json (read by build.rs and tauri.conf.json)
+version = "0.0.0"
+description = "Serial monitor, plotter and flasher for ESP32 boards"
+authors = ["JANN Electronics"]
+license = "GPL-3.0-only"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[features]
+# The desktop window (Tauri). Without it the binary is the server only (`--server`), which needs no WebView:
+# that is the build for a headless Raspberry Pi.
+default = ["desktop"]
+desktop = ["dep:tauri", "dep:tauri-build", "dep:tauri-runtime", "dep:tauri-plugin-dialog"]
+
+[build-dependencies]
+tauri-build = { version = "2.7", optional = true, features = [] }
+serde_json = "1"
+
+[dependencies]
+tauri = { version = "2.12", optional = true, features = ["custom-protocol"] }
+tauri-runtime = { version = "2.12", optional = true }
+tauri-plugin-dialog = { version = "2", optional = true }
+
+axum = { version = "0.8", features = ["ws", "multipart"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+parking_lot = "0.12"
+
+serialport = { version = "4.10", features = ["usbportinfo-interface"] }
+espflash = { version = "4.7", default-features = false, features = ["serialport"] }
+log = "0.4"
+addr2line = { version = "0.27", default-features = false, features = ["std", "cpp_demangle", "rustc-demangle", "fallible-iterator", "smallvec"] }
+object = { version = "0.40", default-features = false, features = ["read", "std", "compression"] }
+sha2 = "0.10"
+md-5 = "0.10"
+
+regex = "1"
+fancy-regex = "0.20"
+rust-embed = { version = "8", features = ["mime-guess"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+dirs = "6"
+gethostname = "1"
+mdns-sd = "0.21"
+base64 = "0.22"
+getrandom = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Devices_DeviceAndDriverInstallation", "Win32_Devices_Properties", "Win32_Foundation", "Win32_System_Console",
+    "Win32_System_Registry", "Win32_System_Threading",
+] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+# "unwind", not "abort": a panic inside a request becomes a 500 (server.rs, spawn_blocking) instead of closing the
+# server and every open board with it
+panic = "unwind"
+strip = true

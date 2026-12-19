@@ -1,0 +1,11 @@
+{
+  "name": "jann-terminal-tools",
+  "private": true,
+  "description": "Dev tools: documentation screenshots",
+  "scripts": {
+    "docs": "node capture_docs.js && python make_gifs.py"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^22.15.0"
+  }
+}

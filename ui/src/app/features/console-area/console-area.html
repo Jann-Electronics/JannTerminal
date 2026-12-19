@@ -1,0 +1,10 @@
+@let p = panel();
+<div class="terminal-wrap" #term></div>
+@if (p.activeChartOn() && !p.chartExpanded()) {
+  <div class="chart-split" (pointerdown)="startSplit($event)" (dblclick)="layout.setChartWidth(p, defaultChartW)"
+    title="Drag to resize · double click: default"></div>
+}
+@for (f of p.filters(); track f.id) {
+  <app-filter-chart [panel]="p" [filter]="f" [style.width.%]="p.chartW()"
+    [style.display]="p.activeFilterId() === f.id && f.chart.on() ? null : 'none'" />
+}

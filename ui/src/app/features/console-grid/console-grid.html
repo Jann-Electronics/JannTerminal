@@ -1,0 +1,9 @@
+@for (g of layout.gutters(); track g.dir + g.i) {
+  <div class="grid-gutter" [class]="'grid-gutter ' + g.dir"
+    [style.left.%]="g.dir === 'col' ? g.at : null" [style.top.%]="g.dir === 'row' ? g.at : null"
+    (pointerdown)="startResize($event, g)" (dblclick)="layout.resetGridSizes()"
+    title="Drag to resize · double click: equal sizes"></div>
+}
+@for (p of store.panels(); track p.idx) {
+  <app-console-panel [panel]="p" />
+}

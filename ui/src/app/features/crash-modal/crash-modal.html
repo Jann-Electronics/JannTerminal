@@ -1,0 +1,47 @@
+@if (crash.report(); as r) {
+  @let index = ui.crashView().index;
+  @let total = crash.panel()?.crashes()?.length ?? 0;
+  <div class="modal-bg" (click)="onBackdrop($event)">
+    <div class="modal crash-modal">
+      <div class="modal-header">
+        {{ r.source === 'coredump' ? 'CORE DUMP' : r.source === 'log' ? 'CRASH IN LOG' : 'CRASH' }} — {{ crash.panel()?.name() }} · {{ r.port }}
+        <button class="modal-close" (click)="ui.closeCrash()"><svg class="icon"><use href="#ic-close" /></svg></button>
+      </div>
+      <div class="crash-body">
+        <div class="crash-reason">{{ r.reason || 'Crash' }}</div>
+        <div class="crash-meta">
+          {{ r.time }}@if (r.fault_addr) { · {{ r.fault_addr }} }@if (r.elf) { · ELF: {{ r.elf }} }
+        </div>
+        @if (!r.elf) {
+          <div class="crash-note">No .elf loaded for this board: load it with the ELF button to see function, file and line.</div>
+        } @else if (r.elf_status !== 'ready') {
+          <div class="crash-note">The .elf was not ready ({{ r.elf_status }}): addresses could not be decoded.</div>
+        } @else if (r.elf_match === false) {
+          <div class="crash-note"><svg class="icon"><use href="#ic-alert" /></svg> The loaded .elf does not match the firmware that crashed (different ELF SHA256): the decoded lines may be wrong.</div>
+        }
+        @if (r.frames.length) {
+          <div class="crash-section">STACK{{ r.corrupted ? ' (backtrace corrupted)' : '' }}</div>
+          <div class="crash-frames">
+            @for (f of r.frames; track $index) {
+              <div class="crash-frame" [class.app]="crash.isAppFrame(f)" [title]="f.addr">
+                <span class="k">{{ f.kind }}</span>
+                <span class="a">{{ f.addr }}</span>
+                <span class="f">{{ f.func || '??' }} @if (f.file) { <span class="loc">{{ f.file }}:{{ f.line }}</span> }</span>
+              </div>
+            }
+          </div>
+        }
+        <div class="crash-section">{{ r.source === 'coredump' ? 'CORE DUMP SUMMARY' : 'RAW OUTPUT' }}</div>
+        <pre class="crash-raw">{{ r.text }}</pre>
+      </div>
+      <div class="crash-actions">
+        <button class="ctrl-btn" [disabled]="index <= 0" (click)="crash.step(-1)" title="Previous crash">‹</button>
+        <span class="crash-meta">{{ index + 1 }} / {{ total }}</span>
+        <button class="ctrl-btn" [disabled]="index >= total - 1" (click)="crash.step(1)" title="Next crash">›</button>
+        <span class="spacer"></span>
+        <button class="ctrl-btn" (click)="crash.copy()" title="Copy the report as text">COPY</button>
+        <button class="ctrl-btn" (click)="ui.closeCrash()">CLOSE</button>
+      </div>
+    </div>
+  </div>
+}

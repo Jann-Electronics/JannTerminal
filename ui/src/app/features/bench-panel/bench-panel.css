@@ -1,0 +1,55 @@
+.bench-totals {
+  display: flex; flex-wrap: wrap; gap: 4px 14px;
+  color: var(--text-dim); font-size: 12px;
+}
+.bench-totals b { color: var(--text); font-weight: normal; }
+.bench-totals .warn b { color: var(--warn); }
+.bench-totals .danger b { color: var(--danger); }
+
+.bench-card {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.bench-card.off { opacity: 0.75; }
+
+.bench-top {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  background: none; border: none; padding: 0; color: inherit; cursor: pointer; text-align: left;
+}
+.bench-top:hover .bench-name { color: var(--accent-ink); }
+.bench-name {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text); font-family: var(--sans); font-weight: 600; font-size: 14px;
+}
+.bench-port { color: var(--text-dim); font-size: 11px; white-space: nowrap; }
+.bench-top .chev { color: var(--text-dim); }
+
+.bench-up { color: var(--text-dim); font-size: 12px; }
+.bench-up b { color: var(--text); font-weight: normal; font-size: 14px; margin: 0 6px 0 4px; }
+
+/* four counters in a row: they fit in the side column, also at phone width */
+.bench-nums {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+}
+.bn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0;
+  padding: 4px 2px; border: 1px solid var(--border);
+}
+.bn .v { color: var(--text); font-size: 14px; white-space: nowrap; }
+.bn .k { color: var(--text-dim); font-size: 9px; letter-spacing: 0.5px; white-space: nowrap; }
+.bn.warn .v { color: var(--warn); }
+.bn.danger .v { color: var(--danger); }
+
+.bench-reasons { color: var(--text-dim); font-size: 11px; word-break: break-word; }
+.bench-last {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--log-text); font-size: 12px;
+}
+.bench-last .age { color: var(--text-dim); margin-right: 8px; }
+
+.bench-btns { flex-wrap: wrap; }
+.bench-btns .ctrl-btn { min-width: 150px; }
+
+:host { display: contents; }

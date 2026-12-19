@@ -1,0 +1,138 @@
+@let p = panel();
+@if (p.sideOpen()) {
+  @let consoles = store.panels().length;
+  <div class="side-backdrop" (click)="p.sideOpen.set(false)"></div>
+  <div class="side-menu" (keydown.escape)="p.sideOpen.set(false)">
+    <div class="sm-head"><span class="sm-logo">JANN ▸ TERMINAL</span></div>
+
+    <div class="sm-sec">BOARD</div>
+    <div class="sm-list">
+      @let logFile = p.logFile();
+      <button class="sm-item" [class.danger]="p.connected() || p.reconnecting() || logFile" (click)="p.sideOpen.set(false); conn.toggleConnection(p)">
+        <span class="sb-dot" [class.on]="p.connected()" [class.recon]="p.reconnecting()"></span>
+        <span class="lbl">{{ logFile ? 'Close log' : p.reconnecting() ? 'Cancel reconnect' : p.connected() ? 'Disconnect' : 'Connect…' }}</span>
+        <span class="val">{{ logFile ? logFile.name : p.port() || '' }}</span>
+      </button>
+      <button class="sm-item" (click)="panelUi.renameBoard(p)">
+        <svg class="icon"><use href="#ic-edit" /></svg><span class="lbl">Rename board</span><span class="val">{{ p.name() }}</span>
+      </button>
+      @if (chips.can(p, 'flash')) {
+        <button class="sm-item" [disabled]="!p.connected()" (click)="p.sideOpen.set(false); flash.toggle(p)">
+          <svg class="icon"><use href="#ic-bolt" /></svg><span class="lbl">Flash firmware</span><span class="chev">›</span>
+        </button>
+      }
+    </div>
+
+    <div class="sm-sec">CONSOLE</div>
+    <div class="sm-list">
+      <button class="sm-item" (click)="view.toggleConsolePause(p)">
+        <svg class="icon"><use [attr.href]="p.consolePaused() ? '#ic-play' : '#ic-pause'" /></svg>
+        <span class="lbl">{{ p.consolePaused() ? 'Resume console' : 'Pause console' }}</span>
+        <span class="val" [class.on]="p.consolePaused()">{{ p.consolePaused() ? '+' + pending() : '' }}</span>
+      </button>
+      <button class="sm-item" (click)="view.toggleAutoScroll(p)">
+        <svg class="icon"><use href="#ic-scroll-down" /></svg><span class="lbl">Auto-scroll</span>
+        <span class="val" [class.on]="p.autoScroll()">{{ p.autoScroll() ? 'ON' : 'OFF' }}</span>
+      </button>
+      <button class="sm-item" (click)="p.sideOpen.set(false); terminal.openSearch(p)">
+        <svg class="icon"><use href="#ic-search" /></svg><span class="lbl">Search</span><span class="chev">›</span>
+      </button>
+      <button class="sm-item danger" (click)="p.sideOpen.set(false); conn.clearPanel(p)">
+        <svg class="icon"><use href="#ic-trash" /></svg><span class="lbl">Clear console</span>
+      </button>
+    </div>
+
+    <div class="sm-sec">VIEW</div>
+    <div class="sm-list">
+      <button class="sm-item" (click)="view.toggleAnsi(p)">
+        <svg class="icon"><use href="#ic-brush" /></svg><span class="lbl">ANSI colors</span>
+        <span class="val" [class.on]="p.ansi()">{{ p.ansi() ? 'ON' : 'OFF' }}</span>
+      </button>
+      <button class="sm-item" (click)="view.cycleTs(p)">
+        <svg class="icon"><use href="#ic-history" /></svg><span class="lbl">Time column</span>
+        <span class="val" [class.on]="p.showTs()">{{ tsLabels[view.tsMode(p)] }}</span>
+      </button>
+      <button class="sm-item" (click)="view.toggleEcho(p)">
+        <svg class="icon"><use href="#ic-bookmark" /></svg><span class="lbl">Echo commands</span>
+        <span class="val" [class.on]="p.showEcho()">{{ p.showEcho() ? 'ON' : 'OFF' }}</span>
+      </button>
+      <div class="sm-item sm-font">
+        <svg class="icon"><use href="#ic-type" /></svg><span class="lbl">Font size</span>
+        <div class="seg">
+          <button class="ctrl-btn" (click)="terminal.setFontSize(p, p.fontSize() - 1)">A−</button>
+          <button class="ctrl-btn" (click)="terminal.resetFontSize(p)" title="Default size">{{ p.fontSize() }}px</button>
+          <button class="ctrl-btn" (click)="terminal.setFontSize(p, p.fontSize() + 1)">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sm-sec">FILTERS</div>
+    <div class="sm-list">
+      <button class="sm-item" [class.current]="p.activeFilterId() === null" (click)="p.sideOpen.set(false); filters.select(p, null)">
+        <svg class="icon"><use href="#ic-filter" /></svg><span class="lbl">ALL</span><span class="val">{{ allCount() }}</span>
+      </button>
+      <!-- one filter = two rows: name + count, then its actions -->
+      @for (f of p.filters(); track f.id) {
+        <div class="sm-item sm-filter" [class.current]="p.activeFilterId() === f.id">
+          <div role="button" tabindex="0" class="smf-top" (click)="p.sideOpen.set(false); filters.select(p, f.id)">
+            <svg class="icon"><use href="#ic-filter" /></svg>
+            <span class="lbl">{{ f.pattern }}</span>
+            <span class="val">{{ count(f) }}</span>
+          </div>
+          <div class="smf-actions">
+            <span role="button" tabindex="0" class="ftab-graph" [class.on]="f.chart.on()" (click)="p.sideOpen.set(false); filters.toggleChart(p, f)" title="Chart"><svg class="icon"><use href="#ic-chart" /></svg></span>
+            <span role="button" tabindex="0" class="ftab-hide" [class.on]="f.hideInAll" (click)="filters.toggleHideInAll(p, f)" title="Hide from ALL"><svg class="icon"><use href="#ic-eye-off" /></svg></span>
+            <span role="button" tabindex="0" class="ftab-edit" (click)="panelUi.openFilterSheet(p, f)" title="Edit"><svg class="icon"><use href="#ic-edit" /></svg></span>
+            <span role="button" tabindex="0" class="ftab-close" (click)="filters.remove(p, f.id)" title="Delete"><svg class="icon"><use href="#ic-close" /></svg></span>
+          </div>
+        </div>
+      }
+      <button class="sm-item" (click)="panelUi.openFilterSheet(p, null)">
+        <svg class="icon"><use href="#ic-plus" /></svg><span class="lbl add">New filter</span>
+      </button>
+    </div>
+
+    <div class="sm-sec">SETTINGS</div>
+    <div class="sm-list">
+      @for (sec of panelUi.drawerSections(p); track sec.key) {
+        <button class="sm-item" (click)="p.sideOpen.set(false); panelUi.openDrawer(p, sec.key)">
+          <svg class="icon"><use [attr.href]="'#ic-' + sec.icon" /></svg><span class="lbl">{{ sec.name }}</span><span class="chev">›</span>
+        </button>
+      }
+    </div>
+
+    <div class="sm-sec">APP</div>
+    <div class="sm-list">
+      <button class="sm-item" (click)="p.sideOpen.set(false); broadcast.toggle()">
+        <svg class="icon"><use href="#ic-broadcast" /></svg><span class="lbl">Broadcast</span><span class="val">{{ broadcast.open() ? 'ON' : 'OFF' }}</span>
+      </button>
+      <button class="sm-item" (click)="p.sideOpen.set(false); workspaces.toggle()">
+        <svg class="icon"><use href="#ic-layers" /></svg><span class="lbl">Workspaces</span>
+        <span class="val">{{ consoles }} console{{ consoles === 1 ? '' : 's' }}</span><span class="chev">›</span>
+      </button>
+      <button class="sm-item" (click)="bench.toggle()">
+        <svg class="icon"><use href="#ic-bench" /></svg><span class="lbl">Bench</span>
+        <span class="val">uptime, resets, crashes</span><span class="chev">›</span>
+      </button>
+      <button class="sm-item" (click)="access.toggle()">
+        <svg class="icon"><use [attr.href]="access.status()?.required ? '#ic-lock' : '#ic-unlock'" /></svg><span class="lbl">Access</span>
+        <span class="val">{{ access.status()?.required ? 'PIN on' : 'no PIN' }}</span><span class="chev">›</span>
+      </button>
+      @if (appData.available) {
+        <button class="sm-item" (click)="appData.open()">
+          <svg class="icon"><use href="#ic-folder" /></svg><span class="lbl">App data</span>
+          <span class="val">{{ appData.info() ? size(appData.total()) : '' }}</span><span class="chev">›</span>
+        </button>
+      }
+      @if (mcp.available) {
+        <button class="sm-item" (click)="mcp.open()">
+          <svg class="icon"><use href="#ic-mcp" /></svg><span class="lbl">MCP</span><span class="val">AI agents</span><span class="chev">›</span>
+        </button>
+      }
+      <button class="sm-item" (click)="shell.toggleTheme()">
+        <svg class="icon"><use [attr.href]="ui.theme() === 'light' ? '#ic-moon' : '#ic-sun'" /></svg>
+        <span class="lbl">Theme</span><span class="val">{{ ui.theme() === 'light' ? 'LIGHT' : 'DARK' }}</span>
+      </button>
+    </div>
+  </div>
+}

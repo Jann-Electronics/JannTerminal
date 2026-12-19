@@ -1,0 +1,57 @@
+@if (ui.appDrawer() === 'mcp') {
+  @let info = mcp.info();
+  <div class="app-drawer-backdrop" (click)="mcp.close()"></div>
+  <div class="drawer app-drawer" (keydown.escape)="mcp.close()">
+    <div class="drawer-head">
+      <button class="drawer-back" (click)="mcp.back()" title="Back to the menu"><svg class="icon"><use href="#ic-back" /></svg></button>
+      <span class="drawer-title app-title"><svg class="icon"><use href="#ic-mcp" /></svg> MCP</span>
+      <span role="button" tabindex="0" class="ftab-close" (click)="mcp.close()" title="Close (Esc)"><svg class="icon"><use href="#ic-close" /></svg></span>
+    </div>
+    <div class="drawer-body dsec">
+      <div class="hint">
+        Let AI agents (Claude, Copilot, Cursor…) read the consoles, send commands, reset and flash boards. Register
+        JANN Terminal once in each agent's app: it then starts it by itself, for every project. This app must be open
+        while an agent uses it.
+      </div>
+      @if (!info) {
+        <div class="hint">Reading…</div>
+      } @else {
+        <div class="sec">ONE CLICK</div>
+        <div class="ws-item">
+          <div class="ws-top"><span class="ws-name">Claude Code</span><span class="ws-date" [class.ok]="info.code.up_to_date">{{ state(info.code) }}</span></div>
+          @if (info.code.command; as cmd) { <div class="path">{{ cmd }}</div> }
+          @if (info.code.cli) {
+            <div class="btns">
+              <button class="ctrl-btn" [disabled]="!!mcp.busy()" (click)="mcp.register('code')">
+                {{ mcp.busy() === 'code' ? 'REGISTERING…' : info.code.registered ? 'REGISTER AGAIN' : 'REGISTER' }}
+              </button>
+            </div>
+          } @else {
+            <div class="ws-sub">Claude Code was not found on this PC.</div>
+          }
+        </div>
+        <div class="ws-item">
+          <div class="ws-top"><span class="ws-name">Claude Desktop</span><span class="ws-date" [class.ok]="info.desktop.up_to_date">{{ state(info.desktop) }}</span></div>
+          @if (info.desktop.command; as cmd) { <div class="path">{{ cmd }}</div> }
+          @if (info.desktop.installed) {
+            <div class="ws-sub">Restart Claude Desktop after registering. The previous config is kept as a .bak file.</div>
+            <div class="btns">
+              <button class="ctrl-btn" [disabled]="!!mcp.busy()" (click)="mcp.register('desktop')">
+                {{ mcp.busy() === 'desktop' ? 'REGISTERING…' : info.desktop.registered ? 'REGISTER AGAIN' : 'REGISTER' }}
+              </button>
+            </div>
+          } @else {
+            <div class="ws-sub">Claude Desktop was not found on this PC.</div>
+          }
+        </div>
+
+        <div class="sep"></div>
+        <div class="sec">OTHER AGENTS</div>
+        <div class="hint">Add this server to the agent app's MCP settings (VS Code, Cursor, Codex…). Click to copy.</div>
+        <pre class="path copyable" role="button" tabindex="0" title="Copy" (click)="mcp.copy(mcp.json())">{{ mcp.json() }}</pre>
+        <div class="hint">For apps that connect by address, or from another PC (only when this app has no PIN):</div>
+        <div class="path copyable" role="button" tabindex="0" title="Copy" (click)="mcp.copy(info.http)">{{ info.http }}</div>
+      }
+    </div>
+  </div>
+}

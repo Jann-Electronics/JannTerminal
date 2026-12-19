@@ -1,0 +1,13 @@
+.ws-report {
+  display: flex; gap: 8px; font-size: 12px; color: var(--text-dim);
+}
+.ws-report.connected {
+  color: var(--accent-ink);
+}
+.ws-report.missing,
+.ws-report.error {
+  color: var(--warn);
+}
+
+/* host display and former inline styles (after the rules above, so they win) */
+:host { display: contents; }

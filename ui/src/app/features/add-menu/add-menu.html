@@ -1,0 +1,12 @@
+@if (presets.menu(); as menu) {
+  <div class="add-menu-backdrop" (click)="presets.menu.set(null)"></div>
+  <div class="add-menu" [style.left.px]="menu.x" [style.top.px]="menu.y" (keydown.escape)="presets.menu.set(null)">
+    <button class="add-item" (click)="presets.addConsole()"><svg class="icon"><use href="#ic-plus" /></svg><span>Empty console</span></button>
+    <div class="add-sec">FROM PRESET</div>
+    @for (item of presets.list(); track item.name) {
+      <button class="add-item" (click)="presets.addConsole(item.name)" [title]="presets.sectionsText(item)">
+        <svg class="icon"><use href="#ic-profile" /></svg><span>{{ item.name }}</span>
+      </button>
+    }
+  </div>
+}

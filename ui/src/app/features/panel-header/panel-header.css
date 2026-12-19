@@ -1,0 +1,111 @@
+.ph-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 72px;         /* the name never disappears */
+  max-width: 34%;
+  flex: 0 1 auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+}
+.ph-name {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: default;
+}
+.ph-close {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 3px;
+  color: var(--text-dim);
+  cursor: pointer;
+  opacity: 0.55;
+}
+.ph-close:hover {
+  opacity: 1; color: var(--danger); background: var(--hover);
+}
+
+@container (max-width: 640px) {
+  :host {
+    gap: 4px; padding: 0 6px;
+  }
+  :host .ph-sep {
+    display: none;
+  }
+  .ph-title {
+    max-width: 45%;
+  }
+}
+
+@container (max-width: 480px) {
+  .ph-close {
+    padding: 1px;
+  }
+  .ph-title {
+    gap: 5px;
+  }
+}
+
+.view-pop .hdr-narrow {
+  display: none;
+}
+
+@container (max-width: 420px) {
+  :host .ctrl-btn.hdr-wide {
+    display: none;
+  }
+  .view-pop .hdr-narrow {
+    display: grid;
+  }
+}
+
+.view-pop {
+  left: 0; width: 250px;
+}
+
+@media (max-width: 768px) {
+  :host {
+    display: none !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .ph-close {
+    min-width: 28px; min-height: 28px; justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  :host {
+    gap: 6px;
+    padding: 0 8px;
+  }
+}
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: 46px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.ph-spacer {
+  flex: 1;
+}
+.ph-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 6px 2px;
+  background: var(--border-hi);
+  flex-shrink: 0;
+}
+.flashing-label {
+  font-family: var(--mono); font-size: 11px; color: var(--warn); letter-spacing: 1px; animation: blink 0.5s infinite;
+}
+
+/* host display and former inline styles (after the rules above, so they win) */
+.nowrap { white-space: nowrap; }
+.ctrl-btn.dimmed { opacity: 0.3; }

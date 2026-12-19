@@ -1,0 +1,36 @@
+:host {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 1px;
+  background: var(--border);
+  overflow: hidden;
+  position: relative;
+}
+.grid-gutter {
+  position: absolute;
+  z-index: 20;
+  touch-action: none;
+}
+.grid-gutter.col {
+  top: 0; bottom: 0; width: 10px; transform: translateX(-50%); cursor: col-resize;
+}
+.grid-gutter.row {
+  left: 0; right: 0; height: 10px; transform: translateY(-50%); cursor: row-resize;
+}
+.grid-gutter::after {
+  content: "";
+  position: absolute;
+  background: transparent;
+  transition: background 0.15s;
+}
+.grid-gutter.col::after {
+  top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-50%);
+}
+.grid-gutter.row::after {
+  left: 0; right: 0; top: 50%; height: 2px; transform: translateY(-50%);
+}
+.grid-gutter:hover::after,
+.grid-gutter.dragging::after {
+  background: var(--accent);
+}

@@ -1,0 +1,24 @@
+.acc-state {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--text-dim); font-size: 13px;
+}
+.acc-state.on { color: var(--accent-ink); }
+.acc-state .icon { width: 16px; height: 16px; }
+.acc-err { color: var(--danger); font-size: 12px; }
+
+.acc-dev {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 8px 10px; background: var(--bg); border: 1px solid var(--border);
+}
+.acc-dev.me { border-color: var(--border-hi); }
+.acc-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.acc-name {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text); font-family: var(--sans); font-weight: 600; font-size: 14px;
+}
+.acc-tag { color: var(--accent-ink); font-size: 10px; letter-spacing: 1px; white-space: nowrap; }
+.acc-tag.live { color: var(--text-dim); }
+.acc-kind { color: var(--text-dim); font-size: 10px; letter-spacing: 1px; white-space: nowrap; }
+.acc-sub { color: var(--text-dim); font-size: 11px; word-break: break-word; }
+
+:host { display: contents; }
