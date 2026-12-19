@@ -136,3 +136,7 @@ Software Foundation. See [LICENSE](LICENSE) for the full text.
 This program is distributed in the hope that it will be useful, but WITHOUT ANY
 WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 PARTICULAR PURPOSE.
+
+The fonts are not under the GPL: Rajdhani and Share Tech Mono use the SIL Open Font License 1.1
+([Rajdhani](ui/public/licenses/OFL-Rajdhani.txt),
+[Share Tech Mono](ui/public/licenses/OFL-ShareTechMono.txt)).
